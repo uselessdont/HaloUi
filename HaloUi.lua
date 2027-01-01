@@ -45,6 +45,7 @@ local ASSETS = {
 	search = "rbxassetid://88919398735570",
 	close = "rbxassetid://73748957256621",
 	open = "rbxassetid://118033693314504",
+	pill = "rbxassetid://91331674599520",
 }
 
 local BUILTIN_TAB_ICONS = {
@@ -77,10 +78,11 @@ end
 local WINDOWS = {
 	{name = "Players",   icon = ASSETS.misc},
 	{name = "Dashboard", icon = ASSETS.dashboard},
+	{name = "Credits",   icon = ASSETS.credits},
 }
 
 local COLLAPSED_SIZE = UDim2.fromOffset(190, 40)
-local EXPANDED_SIZE  = UDim2.fromOffset(270, 40)
+local EXPANDED_SIZE  = UDim2.fromOffset(350, 40)
 local COLLAPSED_TRANSPARENCY = .2
 local COMPACT_SCALE = .7
 local COMPACT_ICON_SCALE = 1.5
@@ -4115,12 +4117,14 @@ local button = new("ImageButton", {
 	AnchorPoint = Vector2.new(.5, 0),
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = COLLAPSED_SIZE,
-	Image = "",
-	BackgroundColor3 = BLACK,
-	BackgroundTransparency = COLLAPSED_TRANSPARENCY,
+	BackgroundTransparency = 1,
+	Image = ASSETS.pill,
+	ImageColor3 = BLACK,
+	ImageTransparency = COLLAPSED_TRANSPARENCY,
+	ScaleType = Enum.ScaleType.Slice,
+	SliceCenter = Rect.new(511, 223, 512, 335),
 	BorderSizePixel = 0,
 }, holder)
-new("UICorner", {CornerRadius = UDim.new(1, 0)}, button)
 
 local buttonScale = new("UIScale", {Name = "scale", Scale = 1}, button)
 
@@ -4235,7 +4239,7 @@ local function accessibility(open)
 	if open then
 		pageLayout:JumpTo(options)
 
-		tween(button, info, {Size = EXPANDED_SIZE, BackgroundTransparency = 0})
+		tween(button, info, {Size = EXPANDED_SIZE, ImageTransparency = 0})
 		tween(buttonScale, info, {Scale = 1})
 		tween(openIconScale, info, {Scale = 1})
 
@@ -4261,7 +4265,7 @@ local function accessibility(open)
 
 		tween(button, info, {
 			Size = COLLAPSED_SIZE,
-			BackgroundTransparency = COLLAPSED_TRANSPARENCY,
+			ImageTransparency = COLLAPSED_TRANSPARENCY,
 		})
 		tween(buttonScale, info, {Scale = 1})
 		tween(openIconScale, info, {Scale = 1})
@@ -4291,6 +4295,15 @@ for _, o in ipairs(optionButtons) do
 	o.button.InputEnded:Connect(function()
 		tween(o.icon, quick, {ImageColor3 = WHITE})
 		tween(o.scale, quick, {Scale = 1})
+	end)
+
+	o.button.MouseButton1Click:Connect(function()
+		tween(o.scale, quick, {Scale = .7})
+		task.delay(.08, function()
+			if o.scale.Parent then
+				tween(o.scale, quick, {Scale = 1})
+			end
+		end)
 	end)
 end
 
