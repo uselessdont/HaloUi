@@ -72,7 +72,7 @@ local WINDOW_BG_T = .16
 local DELETE_KEY = Enum.KeyCode.Delete
 local TWO_COLUMN_WIDTH = 700
 local TWO_COLUMN_MAX_WIDTH = 720
-local DASHBOARD_FADE = true
+local DASHBOARD_FADE = false
 local FADE = {
 	Duration = .45,
 	Stagger = .045,
@@ -4219,13 +4219,15 @@ local button = new("ImageButton", {
 	AnchorPoint = Vector2.new(.5, 0),
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = COLLAPSED_SIZE,
-	Image = "",
-	BackgroundColor3 = Color3.fromRGB(19, 19, 21),
-	BackgroundTransparency = .12,
+	Image = "rbxassetid://91331674599520",
+	ImageColor3 = BLACK,
+	ImageTransparency = 0,
+	ScaleType = Enum.ScaleType.Slice,
+	SliceCenter = Rect.new(511, 223, 512, 335),
+	BackgroundColor3 = BLACK,
+	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 }, holder)
-new("UICorner", {CornerRadius = UDim.new(1, 0)}, button)
-new("UIStroke", {Color = Color3.fromRGB(70, 70, 74), Transparency = .35, Thickness = 1}, button)
 
 local buttonScale = new("UIScale", {Name = "scale", Scale = 1}, button)
 
@@ -4287,7 +4289,7 @@ local openIcon = new("ImageLabel", {
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
 }, openButton)
-registerImage(openIcon, ASSETS.open)
+registerImage(openIcon, "rbxassetid://118033693314504")
 new("UIScale", {Name = "scale", Scale = 1}, openIcon)
 
 local options = new("Frame", {
@@ -4340,7 +4342,6 @@ local function accessibility(open)
 		pageLayout:JumpTo(options)
 
 		tween(button, info, {Size = EXPANDED_SIZE})
-		tween(button, info, {BackgroundTransparency = .12})
 		tween(buttonScale, info, {Scale = 1.2})
 
 		task.spawn(function()
@@ -4418,7 +4419,6 @@ listen(UserInputService.InputBegan, function()
 	if not onFrame then
 		accessibility(false)
 
-		tween(button, info, {BackgroundTransparency = .25})
 		tween(buttonScale, info, {Scale = .7})
 	end
 end)
@@ -5323,7 +5323,7 @@ function Window:AddSettingsTab()
 		end,
 	})
 	interface:AddToggle({
-		Title = "Fade animations",
+		Title = "Dashboard fade animations",
 		Default = DASHBOARD_FADE,
 		Flag = "ui_fade",
 		Callback = function(on)
