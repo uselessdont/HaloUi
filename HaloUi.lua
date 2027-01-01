@@ -129,8 +129,8 @@ local WINDOWS = {
 	{name = "Dashboard", icon = ASSETS.dashboard},
 }
 
-local COLLAPSED_SIZE = UDim2.fromOffset(190, 40)
-local EXPANDED_SIZE  = UDim2.fromOffset(270, 40)
+local COLLAPSED_SIZE = UDim2.fromOffset(190, 60)
+local EXPANDED_SIZE  = UDim2.fromOffset(270, 60)
 local WHITE          = Color3.fromRGB(255, 255, 255)
 local ACCENT_COLOR   = WHITE
 local accentUpdaters = {}
@@ -4206,7 +4206,7 @@ local holder = new("Frame", {
 	Name = "accessibility_button",
 	AnchorPoint = Vector2.new(.5, 0),
 	Position = UDim2.new(.5, 0, 0, 0),
-	Size = UDim2.fromOffset(300, 70),
+	Size = UDim2.fromOffset(300, 80),
 	BackgroundTransparency = 1,
 	ClipsDescendants = true,
 	ZIndex = 10,
@@ -4221,10 +4221,28 @@ local button = new("ImageButton", {
 	Size = COLLAPSED_SIZE,
 	Image = "",
 	BackgroundColor3 = BLACK,
-	BackgroundTransparency = 0,
+	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 }, holder)
-new("UICorner", {CornerRadius = UDim.new(1, 0)}, button)
+local miniDropTail = new("Frame", {
+	Name = "drop_tail",
+	AnchorPoint = Vector2.new(.5, .5),
+	Position = UDim2.new(.5, 0, 0, 40),
+	Size = UDim2.fromOffset(28, 28),
+	Rotation = 45,
+	BackgroundColor3 = BLACK,
+	BorderSizePixel = 0,
+	ZIndex = 1,
+}, button)
+new("UICorner", {CornerRadius = UDim.new(0, 5)}, miniDropTail)
+
+local miniDropBody = new("Frame", {
+	Name = "drop_body",
+	Size = UDim2.new(1, 0, 0, 40),
+	BackgroundColor3 = BLACK,
+	BorderSizePixel = 0,
+}, button)
+new("UICorner", {CornerRadius = UDim.new(1, 0)}, miniDropBody)
 
 local buttonScale = new("UIScale", {Name = "scale", Scale = 1}, button)
 
@@ -4233,7 +4251,7 @@ local page = new("Frame", {
 	Name = "page",
 	AnchorPoint = Vector2.new(.5, 0),
 	Position = UDim2.new(.5, 0, 0, 0),
-	Size = UDim2.new(1, -120, 1, -2),
+	Size = UDim2.new(1, -120, 0, 40),
 	BackgroundTransparency = 1,
 	ClipsDescendants = true,
 }, button)
@@ -4339,7 +4357,6 @@ local function accessibility(open)
 		pageLayout:JumpTo(options)
 
 		tween(button, info, {Size = EXPANDED_SIZE})
-		tween(button, info, {BackgroundTransparency = .12})
 		tween(buttonScale, info, {Scale = 1.2})
 
 		task.spawn(function()
@@ -4417,7 +4434,6 @@ listen(UserInputService.InputBegan, function()
 	if not onFrame then
 		accessibility(false)
 
-		tween(button, info, {BackgroundTransparency = .25})
 		tween(buttonScale, info, {Scale = .7})
 	end
 end)
