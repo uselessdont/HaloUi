@@ -10,9 +10,52 @@
    |==|   .-. ,Y==/-  /\ - \|==|- `-._\==\ -    ,_ /|==|-   ,   /==|- |  
    /==/, //=/  \==\ _.\=\.-'/==/ - , ,/'.='. -   .' /==/ , _  .'/==/. /  
    -`--`-' `-`--``--`        `--`-----'   `--`--''   `--`..---'  `--`-`   
-]]                                                                    
- -- Тут будут инструкции по тому, как добавлять свои функции в библиотеку                                                                   
+]]                                                                
                                                                     
+                                                                    
+-- Как добавить свои функции (скрипт запускается ПОСЛЕ библиотеки):
+--
+--   local UI = <результат выполнения библиотеки>
+--   local Window  = UI:CreateWindow({Title = "My Script"})
+--   local Tab     = Window:AddTab({Title = "Main", Icon = "eye"})
+--   local Section = Tab:AddSection("Section")
+--
+--   Section:AddToggle({Title = "Enable", Default = false, Flag = "enable", Callback = function(on) end})
+--   Section:AddSlider({Title = "Power", Min = 0, Max = 10, Default = 5, Step = 0.5, Callback = print})
+--   Section:AddDropdown({Title = "Mode", Options = {"A", "B"}, Default = "A", Callback = print})
+--   Section:AddColorPicker({Title = "Color", Default = Color3.new(1, 1, 1), Callback = print})
+--   Section:AddInput({Title = "Name", Default = "", Numeric = false, Callback = print})
+--   Section:AddButton({Title = "Run", Callback = function() end})
+--   Section:AddLabel({Title = "Just text"})
+--   Window:AddSettingsTab()
+--
+-- Управление элементом после создания:
+--
+--   local toggle = Section:AddToggle({Title = "Enable", Flag = "enable", Callback = function(on) end})
+--   toggle:Get()                -- текущее значение (так же UI.Flags.enable)
+--   toggle:Set(true)            -- поставить значение (toggle:Set(true, true) без вызова Callback)
+--   toggle:SetVisible(false)    -- скрыть / показать
+--   toggle:SetTitle("New name") -- сменить название
+--   toggle:Destroy()            -- удалить
+--   dropdown:SetOptions({"X", "Y", "Z"})  -- заменить варианты списка на лету
+--
+-- Flag = "name" сохраняет значение в конфиг и в автосохранение сессии.
+-- Icon = "visuals" | "player" | "combat" | "rbxassetid://..." (без Icon вкладка получит первые буквы названия).
+--
+-- Уведомления, действия над игроками и очистка при выгрузке:
+--
+--   UI:Notify({Title = "Hi", Content = "Loaded", Duration = 4})
+--
+--   UI:AddPlayerAction({
+--       Name = "Spectate",
+--       Toggle = true,                                  -- кнопка-переключатель (по умолчанию обычная кнопка)
+--       Self = false,                                   -- не показывать на себе
+--       Condition = function(plr) return true end,      -- показывать только подходящим игрокам
+--       Callback = function(plr, on) end,
+--   })
+--   UI:AddPlayerAction("Copy name", function(plr) end)  -- короткая форма
+--
+--   UI:BindToUnload(function() end)                     -- вызовется при выгрузке интерфейса
 --==================================================
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -29,31 +72,38 @@ local WINDOW_BG_T = .16
 local DELETE_KEY = Enum.KeyCode.Delete
 local TWO_COLUMN_WIDTH = 700
 local TWO_COLUMN_MAX_WIDTH = 720
-local DASHBOARD_FADE = false
+local DASHBOARD_FADE = true
 local FADE = {
 	Duration = .45,
 	Stagger = .045,
 	MaxStagger = 12,
 	Offset = 22,
 }
+local USE_ORIGINAL_FONT = true
+
 local ASSETS = {
-	dashboard = "rbxassetid://138591775470636",
-	credits = "rbxassetid://93778134287293",
-	visuals = "rbxassetid://84468681792706",
-	settings = "rbxassetid://123754837094536",
-	misc = "rbxassetid://76147248438597",
-	search = "rbxassetid://88919398735570",
-	close = "rbxassetid://73748957256621",
-	open = "rbxassetid://118033693314504",
+    open = "rbxassetid://78279880692535",
+    visuals = "rbxassetid://131113939999919",
+    player = "rbxassetid://108866945370329",
+    combat = "rbxassetid://120234390786430",
+    search = "rbxassetid://121039455662",
+    palette = "rbxassetid://90417787326719",
+    players = "rbxassetid://11432832657",
+    dashboard = "rbxassetid://11295288868",
+    shadow = "rbxassetid://16286730454",
+    close = "rbxassetid://11293981586",
+    drag = "rbxassetid://12974354535",
+    resize = "rbxassetid://11295287825",
+    restore = "rbxassetid://11295287158",
+    restore_full = "rbxassetid://11422140434",
+    selection = "rbxassetid://18412474498",
+    font = "rbxassetid://12187365364",
 }
 
 local BUILTIN_TAB_ICONS = {
 	visuals = ASSETS.visuals,
-	player = ASSETS.misc,
-	combat = ASSETS.misc,
-	settings = ASSETS.settings,
-	credits = ASSETS.credits,
-	misc = ASSETS.misc,
+	player = ASSETS.player,
+	combat = ASSETS.combat,
 }
 
 local function imageAsset(id)
@@ -75,15 +125,12 @@ local function imageAsset(id)
 end
 
 local WINDOWS = {
+	{name = "Players",   icon = ASSETS.players},
 	{name = "Dashboard", icon = ASSETS.dashboard},
-	{name = "Credits",   icon = ASSETS.credits},
 }
 
-local COLLAPSED_SIZE = UDim2.fromOffset(175, 38)
-local EXPANDED_SIZE  = UDim2.fromOffset(260, 38)
-local COLLAPSED_TRANSPARENCY = .2
-local COMPACT_SCALE = .85
-local COMPACT_ICON_SCALE = 1.12
+local COLLAPSED_SIZE = UDim2.fromOffset(190, 40)
+local EXPANDED_SIZE  = UDim2.fromOffset(270, 40)
 local WHITE          = Color3.fromRGB(255, 255, 255)
 local ACCENT_COLOR   = WHITE
 local accentUpdaters = {}
@@ -166,11 +213,67 @@ local function new(class, props, parent)
 	return obj
 end
 
+local imageTargets = {}
+local imageTextures = {}
+local imagesReady = false
+
 local function registerImage(instance, id)
-	instance.Image = imageAsset(id)
+	local asset = imageAsset(id)
+	instance.Image = asset
+
+	local assetId = asset:match("^rbxassetid://(%d+)$")
+	if assetId then
+		imageTargets[#imageTargets + 1] = {instance = instance, id = assetId}
+	end
+end
+
+local function resolveImage(target)
+	if imageTextures[target.id] == nil then
+		if typeof(game.GetObjects) ~= "function" then
+			imageTextures[target.id] = false
+		else
+			local ok, objects = pcall(function()
+				return game:GetObjects("rbxassetid://" .. target.id)
+			end)
+
+			if ok and type(objects) == "table" and objects[1] then
+				local object = objects[1]
+				local texture
+				if object:IsA("Decal") or object:IsA("Texture") then
+					texture = object.Texture
+				elseif object:IsA("ImageLabel") or object:IsA("ImageButton") then
+					texture = object.Image
+				else
+					local imageObject = object:FindFirstChildWhichIsA("Decal", true)
+						or object:FindFirstChildWhichIsA("Texture", true)
+					if imageObject then
+						texture = imageObject.Texture
+					end
+				end
+
+				if texture and texture ~= "" then
+					imageTextures[target.id] = texture
+				else
+					imageTextures[target.id] = false
+					warn("[Halo UI] Image asset has no texture:", target.id)
+				end
+			else
+				imageTextures[target.id] = false
+				warn("[Halo UI] Could not resolve image asset:", target.id, ok and "(empty)" or tostring(objects))
+			end
+		end
+	end
+
+	local texture = imageTextures[target.id]
+	if texture and target.instance.Parent then
+		target.instance.Image = texture
+	end
 end
 
 local function font(weight)
+	if USE_ORIGINAL_FONT then
+		return Font.new(ASSETS.font, weight, Enum.FontStyle.Normal)
+	end
 	return Font.new("rbxasset://fonts/families/GothamSSm.json", weight, Enum.FontStyle.Normal)
 end
 
@@ -187,7 +290,6 @@ end
 local winGui = new("ScreenGui", {
 	Name = "exe_windows",
 	DisplayOrder = 1000,
-	Enabled = false,
 	IgnoreGuiInset = true,
 	ResetOnSpawn = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
@@ -572,7 +674,7 @@ local shadow = new("ImageLabel", {
 	Position = UDim2.fromScale(.5, .5),
 	Size = UDim2.new(1, 88, 1, 88),
 	BackgroundTransparency = 1,
-	Image = "",
+	Image = ASSETS.shadow,
 	ScaleType = Enum.ScaleType.Slice,
 	SliceCenter = Rect.new(512, 512, 512, 512),
 	ImageTransparency = 1,
@@ -601,6 +703,7 @@ local scrolls = {}
 local closePanel
 local setDashboardSection
 local updateDashboardDisplay
+local replayDashboardAppear
 local dashboardSectionButtons = {}
 local dashboardNavi
 local dashboardSearch
@@ -788,12 +891,16 @@ local function addNavButton(parent, imageId, onClick, fallbackText, tooltip)
 			Name = "icon",
 			AnchorPoint = Vector2.new(.5, .5),
 			Position = UDim2.fromScale(.5, .5),
-			Size = UDim2.fromScale(.6, .6),
+			Size = UDim2.fromScale(.45, .45),
 			BackgroundTransparency = 1,
 			Image = imageId,
 			ZIndex = 2,
 		}, btn)
+		local targetsBefore = #imageTargets
 		registerImage(icon, imageId)
+		if imagesReady and #imageTargets > targetsBefore then
+			task.spawn(resolveImage, imageTargets[#imageTargets])
+		end
 	else
 		icon = new("TextLabel", {
 			Name = "icon",
@@ -1055,7 +1162,7 @@ for _, data in ipairs(WINDOWS) do
 			BackgroundTransparency = 1,
 			ZIndex = 6,
 		}, paletteButton)
-		registerImage(paletteIcon, ASSETS.misc)
+		registerImage(paletteIcon, ASSETS.palette)
 
 		local colorPicker = new("CanvasGroup", {
 			Name = "accent_color_picker",
@@ -3073,6 +3180,14 @@ do
 		end
 	end)
 
+	replayDashboardAppear = function()
+		previousVisible = {}
+		previousHeaders = {}
+		if updateDashboardDisplay then
+			updateDashboardDisplay()
+		end
+	end
+
 	local function tabIconAsset(icon)
 		if type(icon) == "number" then
 			return imageAsset(icon)
@@ -3693,6 +3808,23 @@ do
 	end)
 end
 
+local function goTo(name)
+	for pageName, page in pairs(pages) do
+		if pageName == name then
+			page.Visible = true
+			tween(page, slow, {Position = UDim2.new(.5, 0, 1, 0), GroupTransparency = 0})
+			if name == "Dashboard" and replayDashboardAppear then
+				replayDashboardAppear()
+			end
+		else
+			page.Visible = false
+			tween(page, slow, {Position = UDim2.new(.5, 0, 1.2, 0), GroupTransparency = 1})
+		end
+	end
+end
+
+local showWindow
+
 do
 	local windowControls = new("CanvasGroup", {
 		Name = "window_controls",
@@ -3726,17 +3858,15 @@ do
 		ZIndex = 10,
 	}, windowControls)
 
-	new("TextLabel", {
+	new("ImageLabel", {
 		Name = "icon",
 		AnchorPoint = Vector2.new(.5, 0),
 		Position = UDim2.fromScale(.5, 0),
 		Size = UDim2.fromScale(1, .75),
 		BackgroundTransparency = 1,
-		FontFace = font(Enum.FontWeight.Medium),
-		Text = "...",
-		TextColor3 = WHITE,
-		TextTransparency = .5,
-		TextSize = 18,
+		Image = ASSETS.drag,
+		ImageTransparency = .5,
+		ScaleType = Enum.ScaleType.Fit,
 		ZIndex = 10,
 	}, dragButton)
 
@@ -3756,7 +3886,7 @@ do
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, controls)
 
-	local function makeControl(name, order, imageId, rotation, fallbackText)
+	local function makeControl(name, order, imageId, rotation)
 		local btn = new("ImageButton", {
 			Name = name,
 			AutoButtonColor = false,
@@ -3765,64 +3895,55 @@ do
 			BackgroundTransparency = 1,
 		}, controls)
 
-		local iconProps = {
+		local icon = new("ImageLabel", {
 			Name = "icon",
 			AnchorPoint = Vector2.new(.5, .5),
 			Position = UDim2.fromScale(.5, .5),
 			Size = UDim2.fromOffset(20, 20),
 			BackgroundTransparency = 1,
+			Image = imageId,
 			Rotation = rotation or 0,
-		}
-		local icon
-		if imageId then
-			iconProps.Image = imageId
-			iconProps.ScaleType = Enum.ScaleType.Fit
-			icon = new("ImageLabel", iconProps, btn)
-		else
-			iconProps.FontFace = font(Enum.FontWeight.Medium)
-			iconProps.Text = fallbackText or ""
-			iconProps.TextColor3 = WHITE
-			iconProps.TextSize = 20
-			icon = new("TextLabel", iconProps, btn)
-		end
+			ScaleType = Enum.ScaleType.Fit,
+		}, btn)
 		local iconScale = new("UIScale", {Name = "scale", Scale = 1}, icon)
 
-		local selection = new("Frame", {
+		local selection = new("ImageLabel", {
 			Name = "selection",
 			AnchorPoint = Vector2.new(.5, .5),
 			Position = UDim2.fromScale(.5, .5),
 			Size = UDim2.fromOffset(40, 40),
-			BackgroundColor3 = WHITE,
 			BackgroundTransparency = 1,
+			Image = ASSETS.selection,
+			ImageTransparency = 1,
+			ScaleType = Enum.ScaleType.Fit,
 		}, btn)
-		new("UICorner", {CornerRadius = UDim.new(1, 0)}, selection)
-		local selectionStroke = new("UIStroke", {
-			Color = WHITE,
-			Transparency = 1,
-			Thickness = 1.5,
-		}, selection)
 		local selectionScale = new("UIScale", {Name = "scale", Scale = .5}, selection)
 
-		return btn, icon, iconScale, selectionStroke, selectionScale
+		return btn, icon, iconScale, selection, selectionScale
 	end
 
-	local restoreBtn, restoreIcon, restoreIconScale, restoreSel, restoreSelScale =
-		makeControl("restore", 1, nil, 0, "□")
-	local resizeBtn, resizeIcon, resizeIconScale, resizeSel, resizeSelScale =
-		makeControl("resize", 3, nil, 90, "↔")
+	local restoreBtn, restoreIcon, restoreIconScale, restoreSel, restoreSelScale = makeControl("restore", 1, ASSETS.restore_full)
+	local resizeBtn, resizeIcon, resizeIconScale, resizeSel, resizeSelScale = makeControl("resize", 3, ASSETS.resize, 90)
 
-	local resizeDisabled = new("TextLabel", {
+	local resizeDisabled = new("ImageLabel", {
 		Name = "resize_disabled",
 		LayoutOrder = 3,
 		Size = UDim2.fromOffset(50, 50),
 		BackgroundTransparency = 1,
-		FontFace = font(Enum.FontWeight.Medium),
-		Text = "↔",
-		TextColor3 = WHITE,
-		TextTransparency = .8,
-		TextSize = 20,
 		Visible = false,
 	}, controls)
+
+	new("ImageLabel", {
+		Name = "icon",
+		AnchorPoint = Vector2.new(.5, .5),
+		Position = UDim2.fromScale(.5, .5),
+		Size = UDim2.fromOffset(20, 20),
+		BackgroundTransparency = 1,
+		Image = ASSETS.resize,
+		ImageTransparency = .8,
+		Rotation = 90,
+		ScaleType = Enum.ScaleType.Fit,
+	}, resizeDisabled)
 
 	local function setFullscreen(on, transform, deleteCache)
 		state.fullscreen = on
@@ -3834,7 +3955,7 @@ do
 		syncShadow()
 		resizeBtn.Visible = not on
 		resizeDisabled.Visible = on
-		restoreIcon.Text = on and "□" or "↗"
+		restoreIcon.Image = on and ASSETS.restore_full or ASSETS.restore
 
 		if on then
 			if not deleteCache then
@@ -3851,6 +3972,38 @@ do
 				tween(frame, winSmooth, {Position = state.lastPos})
 				tween(frame, winInfo, {Size = state.lastSize})
 			end
+		end
+	end
+
+	local function openPanel()
+		if frame.Visible then
+			return
+		end
+
+		state.opened = true
+		state.closeToken += 1
+
+		frame.Visible = true
+		frame.BackgroundTransparency = 1
+		frameScale.Scale = 1.2
+
+		for _, page in pairs(pages) do
+			page.GroupTransparency = 1
+		end
+		windowControls.GroupTransparency = 1
+
+		tween(frame, panel, {BackgroundTransparency = themeWindowTransparency()})
+
+		for _, page in pairs(pages) do
+			tween(page, panel, {GroupTransparency = 0})
+		end
+		tween(windowControls, panel, {GroupTransparency = 0})
+
+		if state.fullscreen then
+			tween(frameScale, panel, {Scale = 1})
+		else
+			tween(shadow, panel, {ImageTransparency = 0})
+			tween(frameScale, panel, {Scale = state.scaleOnWindow})
 		end
 	end
 
@@ -3876,6 +4029,14 @@ do
 		if token == state.closeToken then
 			frame.Visible = false
 		end
+	end
+
+	function showWindow(name)
+		if activeFeatureColorPicker then
+			closeFeatureColorPicker(activeFeatureColorPicker)
+		end
+		openPanel()
+		goTo(name)
 	end
 
 	local dragging, resizing = false, false
@@ -3968,7 +4129,7 @@ do
 		if resizing then
 			resizing = false
 			tween(resizeIconScale, winInfo, {Scale = 1})
-			tween(resizeSel, winInfo, {Transparency = 1})
+			tween(resizeSel, winInfo, {ImageTransparency = 1})
 			tween(resizeSelScale, winInfo, {Scale = .5})
 		end
 
@@ -4005,16 +4166,16 @@ do
 			if isBusy and isBusy() then
 				return
 			end
-			sel.Transparency = 1
+			sel.ImageTransparency = 1
 			selScale.Scale = .5
 			tween(iconScale, winInfo, {Scale = 1.2})
-			tween(sel, winInfo, {Transparency = .8})
+			tween(sel, winInfo, {ImageTransparency = .8})
 			tween(selScale, winInfo, {Scale = 1})
 		end)
 
 		btn.MouseButton1Down:Connect(function()
 			tween(iconScale, winInfo, {Scale = .5})
-			tween(sel, winInfo, {Transparency = .9})
+			tween(sel, winInfo, {ImageTransparency = .9})
 			tween(selScale, winInfo, {Scale = .8})
 		end)
 
@@ -4023,7 +4184,7 @@ do
 				return
 			end
 			tween(iconScale, winInfo, {Scale = 1})
-			tween(sel, winInfo, {Transparency = 1})
+			tween(sel, winInfo, {ImageTransparency = 1})
 			tween(selScale, winInfo, {Scale = .5})
 		end)
 	end
@@ -4058,34 +4219,13 @@ local button = new("ImageButton", {
 	AnchorPoint = Vector2.new(.5, 0),
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = COLLAPSED_SIZE,
-	BackgroundTransparency = 1,
 	Image = "",
+	BackgroundColor3 = Color3.fromRGB(19, 19, 21),
+	BackgroundTransparency = .12,
 	BorderSizePixel = 0,
-	ZIndex = 10,
 }, holder)
-
-local dropPoint = new("Frame", {
-	Name = "drop_point",
-	AnchorPoint = Vector2.new(.5, .5),
-	Position = UDim2.new(.5, 0, 0, 23),
-	Size = UDim2.fromOffset(28, 28),
-	Rotation = 45,
-	BackgroundColor3 = BLACK,
-	BackgroundTransparency = COLLAPSED_TRANSPARENCY,
-	BorderSizePixel = 0,
-	ZIndex = 11,
-}, button)
-new("UICorner", {CornerRadius = UDim.new(0, 8)}, dropPoint)
-
-local dropBody = new("Frame", {
-	Name = "drop_body",
-	Size = UDim2.new(1, 0, 0, 30),
-	BackgroundColor3 = BLACK,
-	BackgroundTransparency = COLLAPSED_TRANSPARENCY,
-	BorderSizePixel = 0,
-	ZIndex = 11,
-}, button)
-new("UICorner", {CornerRadius = UDim.new(0, 15)}, dropBody)
+new("UICorner", {CornerRadius = UDim.new(1, 0)}, button)
+new("UIStroke", {Color = Color3.fromRGB(70, 70, 74), Transparency = .35, Thickness = 1}, button)
 
 local buttonScale = new("UIScale", {Name = "scale", Scale = 1}, button)
 
@@ -4096,8 +4236,7 @@ local page = new("Frame", {
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = UDim2.new(1, -120, 1, -2),
 	BackgroundTransparency = 1,
-	ClipsDescendants = false,
-	ZIndex = 12,
+	ClipsDescendants = true,
 }, button)
 
 local pageLayout = new("UIPageLayout", {
@@ -4121,7 +4260,7 @@ local front = new("Frame", {
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = UDim2.fromScale(1, 1),
 	BackgroundTransparency = 1,
-	ClipsDescendants = false,
+	ClipsDescendants = true,
 	LayoutOrder = 2,
 }, page)
 
@@ -4135,24 +4274,21 @@ new("UIListLayout", {
 
 local openButton = new("ImageButton", {
 	Name = "open",
-	Size = UDim2.fromOffset(44, 44),
+	Size = UDim2.fromOffset(40, 40),
 	BackgroundTransparency = 1,
-	ZIndex = 13,
 }, front)
 
 local openIcon = new("ImageLabel", {
 	Name = "icon",
 	AnchorPoint = Vector2.new(.5, .5),
 	Position = UDim2.fromScale(.5, .5),
-	Size = UDim2.fromOffset(42, 42),
+	Size = UDim2.fromOffset(34, 34),
 	BackgroundTransparency = 1,
 	Image = "",
-	ImageColor3 = WHITE,
 	ScaleType = Enum.ScaleType.Fit,
-	ZIndex = 14,
 }, openButton)
 registerImage(openIcon, ASSETS.open)
-local openIconScale = new("UIScale", {Name = "scale", Scale = 1}, openIcon)
+new("UIScale", {Name = "scale", Scale = 1}, openIcon)
 
 local options = new("Frame", {
 	Name = "options",
@@ -4162,7 +4298,6 @@ local options = new("Frame", {
 	BackgroundTransparency = 1,
 	ClipsDescendants = true,
 	LayoutOrder = 1,
-	ZIndex = 12,
 }, page)
 
 new("UIListLayout", {
@@ -4182,33 +4317,20 @@ for i, data in ipairs(WINDOWS) do
 		LayoutOrder = i,
 		Size = UDim2.fromOffset(40, 40),
 		BackgroundTransparency = 1,
-		ZIndex = 13,
 	}, options)
 
 	local icon = new("ImageLabel", {
 		Name = "icon",
 		AnchorPoint = Vector2.new(.5, .5),
 		Position = UDim2.fromScale(.5, .5),
-		Size = UDim2.fromOffset(28, 28),
+		Size = UDim2.fromOffset(18, 18),
 		BackgroundTransparency = 1,
-		Image = "",
-		ScaleType = Enum.ScaleType.Fit,
-		ZIndex = 14,
+		Image = data.icon,
 	}, opt)
-	registerImage(icon, data.icon)
 
 	local iconScale = new("UIScale", {Name = "scale", Scale = 1}, icon)
 
-	optionButtons[i] = {
-		button = opt,
-		icon = icon,
-		scale = iconScale,
-		name = data.name,
-	}
-end
-
-local function tweenOptionIcon(option, tweenInfo, properties)
-	tween(option.icon, tweenInfo, properties)
+	optionButtons[i] = {button = opt, icon = icon, scale = iconScale, name = data.name}
 end
 
 local onFrame = false
@@ -4218,21 +4340,19 @@ local function accessibility(open)
 		pageLayout:JumpTo(options)
 
 		tween(button, info, {Size = EXPANDED_SIZE})
-		tween(dropBody, info, {BackgroundTransparency = 0})
-		tween(dropPoint, info, {BackgroundTransparency = 0})
-		tween(buttonScale, info, {Scale = 1})
-		tween(openIconScale, info, {Scale = 1})
+		tween(button, info, {BackgroundTransparency = .12})
+		tween(buttonScale, info, {Scale = 1.2})
 
 		task.spawn(function()
 			for _, o in ipairs(optionButtons) do
-				tweenOptionIcon(o, inst, {ImageTransparency = 1})
+				tween(o.icon, inst, {ImageTransparency = 1})
 				tween(o.scale, inst, {Scale = 0})
 			end
 
 			task.wait()
 
 			for index, o in ipairs(optionButtons) do
-				tweenOptionIcon(o, quick, {ImageTransparency = 0})
+				tween(o.icon, quick, {ImageTransparency = 0})
 				tween(o.scale, quick, {Scale = 1})
 
 				if index < #optionButtons then
@@ -4243,13 +4363,7 @@ local function accessibility(open)
 	else
 		pageLayout:JumpTo(front)
 
-		tween(button, info, {
-			Size = COLLAPSED_SIZE,
-		})
-		tween(dropBody, info, {BackgroundTransparency = COLLAPSED_TRANSPARENCY})
-		tween(dropPoint, info, {BackgroundTransparency = COLLAPSED_TRANSPARENCY})
-		tween(buttonScale, info, {Scale = 1})
-		tween(openIconScale, info, {Scale = 1})
+		tween(button, info, {Size = COLLAPSED_SIZE})
 	end
 end
 
@@ -4264,8 +4378,13 @@ openButton.MouseButton1Click:Connect(function()
 end)
 
 for _, o in ipairs(optionButtons) do
+	o.button.MouseButton1Click:Connect(function()
+		accessibility(false)
+		showWindow(o.name)
+	end)
+
 	o.button.MouseEnter:Connect(function()
-		tweenOptionIcon(o, quick, {ImageColor3 = ACCENT_COLOR})
+		tween(o.icon, quick, {ImageColor3 = ACCENT_COLOR})
 		tween(o.scale, quick, {Scale = 1.4})
 	end)
 
@@ -4274,17 +4393,8 @@ for _, o in ipairs(optionButtons) do
 	end)
 
 	o.button.InputEnded:Connect(function()
-		tweenOptionIcon(o, quick, {ImageColor3 = WHITE})
+		tween(o.icon, quick, {ImageColor3 = WHITE})
 		tween(o.scale, quick, {Scale = 1})
-	end)
-
-	o.button.MouseButton1Click:Connect(function()
-		tween(o.scale, quick, {Scale = .7})
-		task.delay(.08, function()
-			if o.scale.Parent then
-				tween(o.scale, quick, {Scale = 1})
-			end
-		end)
 	end)
 end
 
@@ -4308,9 +4418,16 @@ listen(UserInputService.InputBegan, function()
 	if not onFrame then
 		accessibility(false)
 
-		tween(buttonScale, info, {Scale = COMPACT_SCALE})
-		tween(openIconScale, info, {Scale = COMPACT_ICON_SCALE})
+		tween(button, info, {BackgroundTransparency = .25})
+		tween(buttonScale, info, {Scale = .7})
 	end
+end)
+
+task.spawn(function()
+	for _, target in ipairs(imageTargets) do
+		resolveImage(target)
+	end
+	imagesReady = true
 end)
 
 local HttpService = game:GetService("HttpService")
@@ -5206,7 +5323,7 @@ function Window:AddSettingsTab()
 		end,
 	})
 	interface:AddToggle({
-		Title = "Dashboard fade animations",
+		Title = "Fade animations",
 		Default = DASHBOARD_FADE,
 		Flag = "ui_fade",
 		Callback = function(on)
@@ -5354,17 +5471,38 @@ function Library:CreateWindow(opts)
 	if not headerClaimed and headerLabel then
 		headerClaimed = true
 		headerLabel.Text = window.Title
+
+		if opts.AutoOpen ~= false then
+			task.defer(function()
+				if not destroyed and not state.opened then
+					Library:Open()
+				end
+			end)
+		end
 	end
 	return window
 end
 
 function Library:Open()
+	if destroyed then
+		return
+	end
+	showWindow("Dashboard")
 end
 
 function Library:Close()
+	if destroyed then
+		return
+	end
+	task.spawn(closePanel)
 end
 
 function Library:Toggle()
+	if frame.Visible and state.opened and pages.Dashboard.Visible then
+		self:Close()
+	else
+		self:Open()
+	end
 end
 
 function Library:Unload()
@@ -5511,6 +5649,12 @@ function Library:OnPlayerSelected(callback)
 		playerSelectedCallbacks[#playerSelectedCallbacks + 1] = callback
 	end
 end
+
+listen(UserInputService.InputBegan, function(input, processed)
+	if not processed and input.KeyCode == Library.ToggleKey and input.UserInputType == Enum.UserInputType.Keyboard then
+		Library:Toggle()
+	end
+end)
 
 local function globalEnvironments()
 	local list = {}
