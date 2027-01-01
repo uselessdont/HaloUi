@@ -14,6 +14,8 @@
                                                                     
                                                                     
 -- Как добавить свои функции (скрипт запускается ПОСЛЕ библиотеки):
+-- Встроенные экраны Players/Dashboard отключены; кнопки мини-окна оставлены без действий.
+-- API Window/Tab/Section сохранён для подключения пользовательского интерфейса.
 --
 --   local UI = <результат выполнения библиотеки>
 --   local Window  = UI:CreateWindow({Title = "My Script"})
@@ -290,6 +292,7 @@ end
 local winGui = new("ScreenGui", {
 	Name = "exe_windows",
 	DisplayOrder = 1000,
+	Enabled = false,
 	IgnoreGuiInset = true,
 	ResetOnSpawn = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
@@ -703,7 +706,6 @@ local scrolls = {}
 local closePanel
 local setDashboardSection
 local updateDashboardDisplay
-local replayDashboardAppear
 local dashboardSectionButtons = {}
 local dashboardNavi
 local dashboardSearch
@@ -3180,14 +3182,6 @@ do
 		end
 	end)
 
-	replayDashboardAppear = function()
-		previousVisible = {}
-		previousHeaders = {}
-		if updateDashboardDisplay then
-			updateDashboardDisplay()
-		end
-	end
-
 	local function tabIconAsset(icon)
 		if type(icon) == "number" then
 			return imageAsset(icon)
@@ -3808,23 +3802,6 @@ do
 	end)
 end
 
-local function goTo(name)
-	for pageName, page in pairs(pages) do
-		if pageName == name then
-			page.Visible = true
-			tween(page, slow, {Position = UDim2.new(.5, 0, 1, 0), GroupTransparency = 0})
-			if name == "Dashboard" and replayDashboardAppear then
-				replayDashboardAppear()
-			end
-		else
-			page.Visible = false
-			tween(page, slow, {Position = UDim2.new(.5, 0, 1.2, 0), GroupTransparency = 1})
-		end
-	end
-end
-
-local showWindow
-
 do
 	local windowControls = new("CanvasGroup", {
 		Name = "window_controls",
@@ -3975,38 +3952,6 @@ do
 		end
 	end
 
-	local function openPanel()
-		if frame.Visible then
-			return
-		end
-
-		state.opened = true
-		state.closeToken += 1
-
-		frame.Visible = true
-		frame.BackgroundTransparency = 1
-		frameScale.Scale = 1.2
-
-		for _, page in pairs(pages) do
-			page.GroupTransparency = 1
-		end
-		windowControls.GroupTransparency = 1
-
-		tween(frame, panel, {BackgroundTransparency = themeWindowTransparency()})
-
-		for _, page in pairs(pages) do
-			tween(page, panel, {GroupTransparency = 0})
-		end
-		tween(windowControls, panel, {GroupTransparency = 0})
-
-		if state.fullscreen then
-			tween(frameScale, panel, {Scale = 1})
-		else
-			tween(shadow, panel, {ImageTransparency = 0})
-			tween(frameScale, panel, {Scale = state.scaleOnWindow})
-		end
-	end
-
 	closePanel = function()
 		if not frame.Visible then
 			return
@@ -4029,14 +3974,6 @@ do
 		if token == state.closeToken then
 			frame.Visible = false
 		end
-	end
-
-	function showWindow(name)
-		if activeFeatureColorPicker then
-			closeFeatureColorPicker(activeFeatureColorPicker)
-		end
-		openPanel()
-		goTo(name)
 	end
 
 	local dragging, resizing = false, false
@@ -4284,7 +4221,7 @@ local openIcon = new("ImageLabel", {
 	Name = "icon",
 	AnchorPoint = Vector2.new(.5, .5),
 	Position = UDim2.fromScale(.5, .5),
-	Size = UDim2.fromOffset(34, 34),
+	Size = UDim2.fromOffset(46, 46),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
@@ -4379,11 +4316,6 @@ openButton.MouseButton1Click:Connect(function()
 end)
 
 for _, o in ipairs(optionButtons) do
-	o.button.MouseButton1Click:Connect(function()
-		accessibility(false)
-		showWindow(o.name)
-	end)
-
 	o.button.MouseEnter:Connect(function()
 		tween(o.icon, quick, {ImageColor3 = ACCENT_COLOR})
 		tween(o.scale, quick, {Scale = 1.4})
@@ -5471,38 +5403,17 @@ function Library:CreateWindow(opts)
 	if not headerClaimed and headerLabel then
 		headerClaimed = true
 		headerLabel.Text = window.Title
-
-		if opts.AutoOpen ~= false then
-			task.defer(function()
-				if not destroyed and not state.opened then
-					Library:Open()
-				end
-			end)
-		end
 	end
 	return window
 end
 
 function Library:Open()
-	if destroyed then
-		return
-	end
-	showWindow("Dashboard")
 end
 
 function Library:Close()
-	if destroyed then
-		return
-	end
-	task.spawn(closePanel)
 end
 
 function Library:Toggle()
-	if frame.Visible and state.opened and pages.Dashboard.Visible then
-		self:Close()
-	else
-		self:Open()
-	end
 end
 
 function Library:Unload()
@@ -5649,12 +5560,6 @@ function Library:OnPlayerSelected(callback)
 		playerSelectedCallbacks[#playerSelectedCallbacks + 1] = callback
 	end
 end
-
-listen(UserInputService.InputBegan, function(input, processed)
-	if not processed and input.KeyCode == Library.ToggleKey and input.UserInputType == Enum.UserInputType.Keyboard then
-		Library:Toggle()
-	end
-end)
 
 local function globalEnvironments()
 	local list = {}
