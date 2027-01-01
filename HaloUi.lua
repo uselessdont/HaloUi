@@ -45,7 +45,6 @@ local ASSETS = {
 	search = "rbxassetid://88919398735570",
 	close = "rbxassetid://73748957256621",
 	open = "rbxassetid://118033693314504",
-	pill = "rbxassetid://91331674599520",
 }
 
 local BUILTIN_TAB_ICONS = {
@@ -76,16 +75,16 @@ local function imageAsset(id)
 end
 
 local WINDOWS = {
-	{name = "Players",   icon = ASSETS.misc},
+	{name = "Players",   nativeIcon = "people"},
 	{name = "Dashboard", icon = ASSETS.dashboard},
 	{name = "Credits",   icon = ASSETS.credits},
 }
 
-local COLLAPSED_SIZE = UDim2.fromOffset(190, 40)
-local EXPANDED_SIZE  = UDim2.fromOffset(350, 40)
+local COLLAPSED_SIZE = UDim2.fromOffset(175, 38)
+local EXPANDED_SIZE  = UDim2.fromOffset(260, 38)
 local COLLAPSED_TRANSPARENCY = .2
-local COMPACT_SCALE = .7
-local COMPACT_ICON_SCALE = 1.5
+local COMPACT_SCALE = .85
+local COMPACT_ICON_SCALE = 1.12
 local WHITE          = Color3.fromRGB(255, 255, 255)
 local ACCENT_COLOR   = WHITE
 local accentUpdaters = {}
@@ -168,61 +167,8 @@ local function new(class, props, parent)
 	return obj
 end
 
-local imageTargets = {}
-local imageTextures = {}
-local imagesReady = false
-
 local function registerImage(instance, id)
-	local asset = imageAsset(id)
-	instance.Image = asset
-
-	local assetId = asset:match("^rbxassetid://(%d+)$")
-	if assetId then
-		imageTargets[#imageTargets + 1] = {instance = instance, id = assetId}
-	end
-end
-
-local function resolveImage(target)
-	if imageTextures[target.id] == nil then
-		if typeof(game.GetObjects) ~= "function" then
-			imageTextures[target.id] = false
-		else
-			local ok, objects = pcall(function()
-				return game:GetObjects("rbxassetid://" .. target.id)
-			end)
-
-			if ok and type(objects) == "table" and objects[1] then
-				local object = objects[1]
-				local texture
-				if object:IsA("Decal") or object:IsA("Texture") then
-					texture = object.Texture
-				elseif object:IsA("ImageLabel") or object:IsA("ImageButton") then
-					texture = object.Image
-				else
-					local imageObject = object:FindFirstChildWhichIsA("Decal", true)
-						or object:FindFirstChildWhichIsA("Texture", true)
-					if imageObject then
-						texture = imageObject.Texture
-					end
-				end
-
-				if texture and texture ~= "" then
-					imageTextures[target.id] = texture
-				else
-					imageTextures[target.id] = false
-					warn("[Halo UI] Image asset has no texture:", target.id)
-				end
-			else
-				imageTextures[target.id] = false
-				warn("[Halo UI] Could not resolve image asset:", target.id, ok and "(empty)" or tostring(objects))
-			end
-		end
-	end
-
-	local texture = imageTextures[target.id]
-	if texture and target.instance.Parent then
-		target.instance.Image = texture
-	end
+	instance.Image = imageAsset(id)
 end
 
 local function font(weight)
@@ -843,16 +789,12 @@ local function addNavButton(parent, imageId, onClick, fallbackText, tooltip)
 			Name = "icon",
 			AnchorPoint = Vector2.new(.5, .5),
 			Position = UDim2.fromScale(.5, .5),
-			Size = UDim2.fromScale(.45, .45),
+			Size = UDim2.fromScale(.6, .6),
 			BackgroundTransparency = 1,
 			Image = imageId,
 			ZIndex = 2,
 		}, btn)
-		local targetsBefore = #imageTargets
 		registerImage(icon, imageId)
-		if imagesReady and #imageTargets > targetsBefore then
-			task.spawn(resolveImage, imageTargets[#imageTargets])
-		end
 	else
 		icon = new("TextLabel", {
 			Name = "icon",
@@ -4118,13 +4060,33 @@ local button = new("ImageButton", {
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = COLLAPSED_SIZE,
 	BackgroundTransparency = 1,
-	Image = ASSETS.pill,
-	ImageColor3 = BLACK,
-	ImageTransparency = COLLAPSED_TRANSPARENCY,
-	ScaleType = Enum.ScaleType.Slice,
-	SliceCenter = Rect.new(511, 223, 512, 335),
+	Image = "",
 	BorderSizePixel = 0,
+	ZIndex = 10,
 }, holder)
+
+local dropPoint = new("Frame", {
+	Name = "drop_point",
+	AnchorPoint = Vector2.new(.5, .5),
+	Position = UDim2.new(.5, 0, 0, 23),
+	Size = UDim2.fromOffset(28, 28),
+	Rotation = 45,
+	BackgroundColor3 = BLACK,
+	BackgroundTransparency = COLLAPSED_TRANSPARENCY,
+	BorderSizePixel = 0,
+	ZIndex = 9,
+}, button)
+new("UICorner", {CornerRadius = UDim.new(0, 8)}, dropPoint)
+
+local dropBody = new("Frame", {
+	Name = "drop_body",
+	Size = UDim2.new(1, 0, 0, 24),
+	BackgroundColor3 = BLACK,
+	BackgroundTransparency = COLLAPSED_TRANSPARENCY,
+	BorderSizePixel = 0,
+	ZIndex = 9,
+}, button)
+new("UICorner", {CornerRadius = UDim.new(0, 12)}, dropBody)
 
 local buttonScale = new("UIScale", {Name = "scale", Scale = 1}, button)
 
@@ -4136,6 +4098,7 @@ local page = new("Frame", {
 	Size = UDim2.new(1, -120, 1, -2),
 	BackgroundTransparency = 1,
 	ClipsDescendants = false,
+	ZIndex = 10,
 }, button)
 
 local pageLayout = new("UIPageLayout", {
@@ -4173,19 +4136,20 @@ new("UIListLayout", {
 
 local openButton = new("ImageButton", {
 	Name = "open",
-	Size = UDim2.fromOffset(40, 40),
+	Size = UDim2.fromOffset(52, 52),
 	BackgroundTransparency = 1,
 }, front)
 
 local openIcon = new("ImageLabel", {
 	Name = "icon",
 	AnchorPoint = Vector2.new(.5, .5),
-	Position = UDim2.new(.5, 0, .5, 14),
-	Size = UDim2.fromOffset(56, 56),
+	Position = UDim2.new(.5, 0, .5, 5),
+	Size = UDim2.fromOffset(64, 64),
 	BackgroundTransparency = 1,
 	Image = "",
 	ImageColor3 = WHITE,
 	ScaleType = Enum.ScaleType.Fit,
+	ZIndex = 12,
 }, openButton)
 registerImage(openIcon, ASSETS.open)
 local openIconScale = new("UIScale", {Name = "scale", Scale = 1}, openIcon)
@@ -4211,6 +4175,30 @@ new("UIListLayout", {
 
 local optionButtons = {}
 
+local function createPeopleIcon(parent)
+	local parts = {}
+
+	local function addPart(name, position, size)
+		local part = new("Frame", {
+			Name = name,
+			Position = position,
+			Size = size,
+			BackgroundColor3 = WHITE,
+			BorderSizePixel = 0,
+			ZIndex = 12,
+		}, parent)
+		new("UICorner", {CornerRadius = UDim.new(1, 0)}, part)
+		parts[#parts + 1] = part
+		return part
+	end
+
+	addPart("left_body", UDim2.fromOffset(1, 15), UDim2.fromOffset(13, 10))
+	addPart("right_body", UDim2.fromOffset(12, 15), UDim2.fromOffset(13, 10))
+	addPart("left_head", UDim2.fromOffset(3, 4), UDim2.fromOffset(9, 9))
+	addPart("right_head", UDim2.fromOffset(14, 4), UDim2.fromOffset(9, 9))
+	return parts
+end
+
 for i, data in ipairs(WINDOWS) do
 	local opt = new("ImageButton", {
 		Name = data.name,
@@ -4219,18 +4207,62 @@ for i, data in ipairs(WINDOWS) do
 		BackgroundTransparency = 1,
 	}, options)
 
-	local icon = new("ImageLabel", {
+	local icon = new("Frame", {
 		Name = "icon",
 		AnchorPoint = Vector2.new(.5, .5),
 		Position = UDim2.fromScale(.5, .5),
-		Size = UDim2.fromOffset(18, 18),
+		Size = UDim2.fromOffset(26, 26),
 		BackgroundTransparency = 1,
-		Image = data.icon,
+		ZIndex = 11,
 	}, opt)
+
+	local iconImage
+	local tintParts
+	if data.nativeIcon == "people" then
+		tintParts = createPeopleIcon(icon)
+	else
+		iconImage = new("ImageLabel", {
+			Name = "asset",
+			AnchorPoint = Vector2.new(.5, .5),
+			Position = UDim2.fromScale(.5, .5),
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Image = "",
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 12,
+		}, icon)
+		registerImage(iconImage, data.icon)
+		tintParts = {iconImage}
+	end
 
 	local iconScale = new("UIScale", {Name = "scale", Scale = 1}, icon)
 
-	optionButtons[i] = {button = opt, icon = icon, scale = iconScale, name = data.name}
+	optionButtons[i] = {
+		button = opt,
+		icon = icon,
+		image = iconImage,
+		tintParts = tintParts,
+		scale = iconScale,
+		name = data.name,
+	}
+end
+
+local function tweenOptionIcon(option, tweenInfo, properties)
+	if option.image then
+		tween(option.image, tweenInfo, properties)
+		return
+	end
+
+	for _, part in ipairs(option.tintParts) do
+		local partProperties = {}
+		if properties.ImageColor3 then
+			partProperties.BackgroundColor3 = properties.ImageColor3
+		end
+		if properties.ImageTransparency ~= nil then
+			partProperties.BackgroundTransparency = properties.ImageTransparency
+		end
+		tween(part, tweenInfo, partProperties)
+	end
 end
 
 local onFrame = false
@@ -4239,20 +4271,22 @@ local function accessibility(open)
 	if open then
 		pageLayout:JumpTo(options)
 
-		tween(button, info, {Size = EXPANDED_SIZE, ImageTransparency = 0})
+		tween(button, info, {Size = EXPANDED_SIZE})
+		tween(dropBody, info, {BackgroundTransparency = 0})
+		tween(dropPoint, info, {BackgroundTransparency = 0})
 		tween(buttonScale, info, {Scale = 1})
 		tween(openIconScale, info, {Scale = 1})
 
 		task.spawn(function()
 			for _, o in ipairs(optionButtons) do
-				tween(o.icon, inst, {ImageTransparency = 1})
+				tweenOptionIcon(o, inst, {ImageTransparency = 1})
 				tween(o.scale, inst, {Scale = 0})
 			end
 
 			task.wait()
 
 			for index, o in ipairs(optionButtons) do
-				tween(o.icon, quick, {ImageTransparency = 0})
+				tweenOptionIcon(o, quick, {ImageTransparency = 0})
 				tween(o.scale, quick, {Scale = 1})
 
 				if index < #optionButtons then
@@ -4265,8 +4299,9 @@ local function accessibility(open)
 
 		tween(button, info, {
 			Size = COLLAPSED_SIZE,
-			ImageTransparency = COLLAPSED_TRANSPARENCY,
 		})
+		tween(dropBody, info, {BackgroundTransparency = COLLAPSED_TRANSPARENCY})
+		tween(dropPoint, info, {BackgroundTransparency = COLLAPSED_TRANSPARENCY})
 		tween(buttonScale, info, {Scale = 1})
 		tween(openIconScale, info, {Scale = 1})
 	end
@@ -4284,7 +4319,7 @@ end)
 
 for _, o in ipairs(optionButtons) do
 	o.button.MouseEnter:Connect(function()
-		tween(o.icon, quick, {ImageColor3 = ACCENT_COLOR})
+		tweenOptionIcon(o, quick, {ImageColor3 = ACCENT_COLOR})
 		tween(o.scale, quick, {Scale = 1.4})
 	end)
 
@@ -4293,7 +4328,7 @@ for _, o in ipairs(optionButtons) do
 	end)
 
 	o.button.InputEnded:Connect(function()
-		tween(o.icon, quick, {ImageColor3 = WHITE})
+		tweenOptionIcon(o, quick, {ImageColor3 = WHITE})
 		tween(o.scale, quick, {Scale = 1})
 	end)
 
@@ -4330,13 +4365,6 @@ listen(UserInputService.InputBegan, function()
 		tween(buttonScale, info, {Scale = COMPACT_SCALE})
 		tween(openIconScale, info, {Scale = COMPACT_ICON_SCALE})
 	end
-end)
-
-task.spawn(function()
-	for _, target in ipairs(imageTargets) do
-		resolveImage(target)
-	end
-	imagesReady = true
 end)
 
 local HttpService = game:GetService("HttpService")
