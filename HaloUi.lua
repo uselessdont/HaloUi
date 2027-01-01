@@ -11,53 +11,8 @@
    /==/, //=/  \==\ _.\=\.-'/==/ - , ,/'.='. -   .' /==/ , _  .'/==/. /  
    -`--`-' `-`--``--`        `--`-----'   `--`--''   `--`..---'  `--`-`   
 ]]                                                                    
+ -- Тут будут инструкции по тому, как добавлять свои функции в библиотеку                                                                   
                                                                     
-                                                                    
--- Как добавить свои функции (скрипт запускается ПОСЛЕ библиотеки):
--- Встроенные экраны Players/Dashboard отключены; кнопки мини-окна оставлены без действий.
--- API Window/Tab/Section сохранён для подключения пользовательского интерфейса.
---
---   local UI = <результат выполнения библиотеки>
---   local Window  = UI:CreateWindow({Title = "My Script"})
---   local Tab     = Window:AddTab({Title = "Main", Icon = "eye"})
---   local Section = Tab:AddSection("Section")
---
---   Section:AddToggle({Title = "Enable", Default = false, Flag = "enable", Callback = function(on) end})
---   Section:AddSlider({Title = "Power", Min = 0, Max = 10, Default = 5, Step = 0.5, Callback = print})
---   Section:AddDropdown({Title = "Mode", Options = {"A", "B"}, Default = "A", Callback = print})
---   Section:AddColorPicker({Title = "Color", Default = Color3.new(1, 1, 1), Callback = print})
---   Section:AddInput({Title = "Name", Default = "", Numeric = false, Callback = print})
---   Section:AddButton({Title = "Run", Callback = function() end})
---   Section:AddLabel({Title = "Just text"})
---   Window:AddSettingsTab()
---
--- Управление элементом после создания:
---
---   local toggle = Section:AddToggle({Title = "Enable", Flag = "enable", Callback = function(on) end})
---   toggle:Get()                -- текущее значение (так же UI.Flags.enable)
---   toggle:Set(true)            -- поставить значение (toggle:Set(true, true) без вызова Callback)
---   toggle:SetVisible(false)    -- скрыть / показать
---   toggle:SetTitle("New name") -- сменить название
---   toggle:Destroy()            -- удалить
---   dropdown:SetOptions({"X", "Y", "Z"})  -- заменить варианты списка на лету
---
--- Flag = "name" сохраняет значение в конфиг и в автосохранение сессии.
--- Icon = "visuals" | "player" | "combat" | "rbxassetid://..." (без Icon вкладка получит первые буквы названия).
---
--- Уведомления, действия над игроками и очистка при выгрузке:
---
---   UI:Notify({Title = "Hi", Content = "Loaded", Duration = 4})
---
---   UI:AddPlayerAction({
---       Name = "Spectate",
---       Toggle = true,                                  -- кнопка-переключатель (по умолчанию обычная кнопка)
---       Self = false,                                   -- не показывать на себе
---       Condition = function(plr) return true end,      -- показывать только подходящим игрокам
---       Callback = function(plr, on) end,
---   })
---   UI:AddPlayerAction("Copy name", function(plr) end)  -- короткая форма
---
---   UI:BindToUnload(function() end)                     -- вызовется при выгрузке интерфейса
 --==================================================
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
