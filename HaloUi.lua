@@ -133,6 +133,7 @@ local WINDOWS = {
 
 local COLLAPSED_SIZE = UDim2.fromOffset(190, 40)
 local EXPANDED_SIZE  = UDim2.fromOffset(270, 40)
+local COLLAPSED_TRANSPARENCY = .2
 local WHITE          = Color3.fromRGB(255, 255, 255)
 local ACCENT_COLOR   = WHITE
 local accentUpdaters = {}
@@ -4158,7 +4159,7 @@ local button = new("ImageButton", {
 	Size = COLLAPSED_SIZE,
 	Image = "rbxassetid://91331674599520",
 	ImageColor3 = BLACK,
-	ImageTransparency = 0,
+	ImageTransparency = COLLAPSED_TRANSPARENCY,
 	ScaleType = Enum.ScaleType.Slice,
 	SliceCenter = Rect.new(511, 223, 512, 335),
 	BackgroundColor3 = BLACK,
@@ -4278,7 +4279,7 @@ local function accessibility(open)
 	if open then
 		pageLayout:JumpTo(options)
 
-		tween(button, info, {Size = EXPANDED_SIZE})
+		tween(button, info, {Size = EXPANDED_SIZE, ImageTransparency = 0})
 		tween(buttonScale, info, {Scale = 1.2})
 
 		task.spawn(function()
@@ -4301,7 +4302,7 @@ local function accessibility(open)
 	else
 		pageLayout:JumpTo(front)
 
-		tween(button, info, {Size = COLLAPSED_SIZE})
+		tween(button, info, {Size = COLLAPSED_SIZE, ImageTransparency = COLLAPSED_TRANSPARENCY})
 	end
 end
 
