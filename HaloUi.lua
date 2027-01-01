@@ -72,7 +72,7 @@ local WINDOW_BG_T = .16
 local DELETE_KEY = Enum.KeyCode.Delete
 local TWO_COLUMN_WIDTH = 700
 local TWO_COLUMN_MAX_WIDTH = 720
-local DASHBOARD_FADE = true
+local DASHBOARD_FADE = false
 local FADE = {
 	Duration = .45,
 	Stagger = .045,
@@ -5323,7 +5323,7 @@ function Window:AddSettingsTab()
 		end,
 	})
 	interface:AddToggle({
-		Title = "Fade animations",
+		Title = "Dashboard fade animations",
 		Default = DASHBOARD_FADE,
 		Flag = "ui_fade",
 		Callback = function(on)
