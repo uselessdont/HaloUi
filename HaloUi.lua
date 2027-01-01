@@ -129,8 +129,8 @@ local WINDOWS = {
 	{name = "Dashboard", icon = ASSETS.dashboard},
 }
 
-local COLLAPSED_SIZE = UDim2.fromOffset(190, 40)
-local EXPANDED_SIZE  = UDim2.fromOffset(270, 40)
+local COLLAPSED_SIZE = UDim2.fromOffset(200, 52)
+local EXPANDED_SIZE  = UDim2.fromOffset(350, 52)
 local WHITE          = Color3.fromRGB(255, 255, 255)
 local ACCENT_COLOR   = WHITE
 local accentUpdaters = {}
@@ -4206,7 +4206,7 @@ local holder = new("Frame", {
 	Name = "accessibility_button",
 	AnchorPoint = Vector2.new(.5, 0),
 	Position = UDim2.new(.5, 0, 0, 0),
-	Size = UDim2.fromOffset(300, 70),
+	Size = UDim2.fromOffset(380, 72),
 	BackgroundTransparency = 1,
 	ClipsDescendants = true,
 	ZIndex = 10,
@@ -4276,7 +4276,7 @@ new("UIListLayout", {
 
 local openButton = new("ImageButton", {
 	Name = "open",
-	Size = UDim2.fromOffset(40, 40),
+	Size = UDim2.fromOffset(48, 48),
 	BackgroundTransparency = 1,
 }, front)
 
@@ -4284,9 +4284,10 @@ local openIcon = new("ImageLabel", {
 	Name = "icon",
 	AnchorPoint = Vector2.new(.5, .5),
 	Position = UDim2.fromScale(.5, .5),
-	Size = UDim2.fromOffset(34, 34),
+	Size = UDim2.fromOffset(46, 46),
 	BackgroundTransparency = 1,
 	Image = "",
+	ImageColor3 = WHITE,
 	ScaleType = Enum.ScaleType.Fit,
 }, openButton)
 registerImage(openIcon, "rbxassetid://118033693314504")
@@ -4307,7 +4308,7 @@ new("UIListLayout", {
 	FillDirection = Enum.FillDirection.Horizontal,
 	HorizontalAlignment = Enum.HorizontalAlignment.Center,
 	VerticalAlignment = Enum.VerticalAlignment.Center,
-	Padding = UDim.new(0, 10),
+	Padding = UDim.new(0, 8),
 	SortOrder = Enum.SortOrder.LayoutOrder,
 }, options)
 
@@ -4317,17 +4318,29 @@ for i, data in ipairs(WINDOWS) do
 	local opt = new("ImageButton", {
 		Name = data.name,
 		LayoutOrder = i,
-		Size = UDim2.fromOffset(40, 40),
+		Size = UDim2.fromOffset(110, 44),
 		BackgroundTransparency = 1,
 	}, options)
 
 	local icon = new("ImageLabel", {
 		Name = "icon",
-		AnchorPoint = Vector2.new(.5, .5),
-		Position = UDim2.fromScale(.5, .5),
-		Size = UDim2.fromOffset(18, 18),
+		AnchorPoint = Vector2.new(0, .5),
+		Position = UDim2.new(0, 6, .5, 0),
+		Size = UDim2.fromOffset(26, 26),
 		BackgroundTransparency = 1,
 		Image = data.icon,
+		ImageColor3 = WHITE,
+	}, opt)
+	new("TextLabel", {
+		Name = "title",
+		Position = UDim2.fromOffset(38, 0),
+		Size = UDim2.new(1, -40, 1, 0),
+		BackgroundTransparency = 1,
+		FontFace = font(Enum.FontWeight.Medium),
+		Text = data.name,
+		TextSize = 12,
+		TextColor3 = WHITE,
+		TextXAlignment = Enum.TextXAlignment.Left,
 	}, opt)
 
 	local iconScale = new("UIScale", {Name = "scale", Scale = 1}, icon)
