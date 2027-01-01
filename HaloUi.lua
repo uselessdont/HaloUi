@@ -1,21 +1,9 @@
--- Halo UI: standalone library. Run on the client.
 --==================================================
---[[
-   ,--.-,,-,--,  ,---.                  _,.---._                 .=-.-. 
-   /==/  /|=|  |.--.'  \       _.-.    ,-.' , -  `.  .--.-. .-.-./==/_ / 
-   |==|_ ||=|, |\==\-/\ \    .-,.'|   /==/_,  ,  - \/==/ -|/=/  |==|, |  
-   |==| ,|/=| _|/==/-|_\ |  |==|, |  |==|   .=.     |==| ,||=| -|==|  |  
-   |==|- `-' _ |\==\,   - \ |==|- |  |==|_ : ;=:  - |==|- | =/  |==|- |  
-   |==|  _     |/==/ -   ,| |==|, |  |==| , '='     |==|,  \/ - |==| ,|  
-   |==|   .-. ,Y==/-  /\ - \|==|- `-._\==\ -    ,_ /|==|-   ,   /==|- |  
-   /==/, //=/  \==\ _.\=\.-'/==/ - , ,/'.='. -   .' /==/ , _  .'/==/. /  
-   -`--`-' `-`--``--`        `--`-----'   `--`--''   `--`..---'  `--`-`   
-]]                                                                
-                                                                    
-                                                                    
+-- FOKI BEST UI
+--
 -- Как добавить свои функции (скрипт запускается ПОСЛЕ библиотеки):
 --
---   local UI = <результат выполнения библиотеки>
+--   local UI      = BestUI
 --   local Window  = UI:CreateWindow({Title = "My Script"})
 --   local Tab     = Window:AddTab({Title = "Main", Icon = "eye"})
 --   local Section = Tab:AddSection("Section")
@@ -65,10 +53,10 @@ local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 
 local player = Players.LocalPlayer
-assert(player, "Halo UI must run on the client")
 
 local USE_SHADOW = false
-local WINDOW_BG_T = .16
+local USE_BLUR = true
+local WINDOW_BG_T = .5
 local DELETE_KEY = Enum.KeyCode.Delete
 local TWO_COLUMN_WIDTH = 700
 local TWO_COLUMN_MAX_WIDTH = 720
@@ -82,28 +70,37 @@ local FADE = {
 local USE_ORIGINAL_FONT = true
 
 local ASSETS = {
-    open = "rbxassetid://78279880692535",
-    visuals = "rbxassetid://131113939999919",
-    player = "rbxassetid://108866945370329",
-    combat = "rbxassetid://120234390786430",
-    search = "rbxassetid://121039455662",
-    palette = "rbxassetid://90417787326719",
-    players = "rbxassetid://11432832657",
-    dashboard = "rbxassetid://11295288868",
-    shadow = "rbxassetid://16286730454",
-    close = "rbxassetid://11293981586",
-    drag = "rbxassetid://12974354535",
-    resize = "rbxassetid://11295287825",
-    restore = "rbxassetid://11295287158",
-    restore_full = "rbxassetid://11422140434",
-    selection = "rbxassetid://18412474498",
-    font = "rbxassetid://12187365364",
+	pill         = "rbxassetid://91331674599520",
+	open         = "rbxassetid://110288557460934",
+	visuals      = "rbxassetid://84468681792706",
+	player       = "rbxassetid://108866945370329",
+	combat       = "rbxassetid://120234390786430",
+	search       = "rbxassetid://88919398785570",
+	palette      = "rbxassetid://90417787326719",
+	players      = "rbxassetid://11432832657",
+	dashboard    = "rbxassetid://138591775470636",
+	credits      = "rbxassetid://93778134287293",
+	chain        = "rbxassetid://93778134287293",
+	settings     = "rbxassetid://123754837094536",
+	misc         = "rbxassetid://76147248438597",
+	shadow       = "rbxassetid://16286730454",
+	close        = "rbxassetid://73748957256621",
+	drag         = "rbxassetid://12974354535",
+	resize       = "rbxassetid://11295287825",
+	restore      = "rbxassetid://11295287158",
+	restore_full = "rbxassetid://11422140434",
+	selection    = "rbxassetid://18412474498",
 }
 
 local BUILTIN_TAB_ICONS = {
 	visuals = ASSETS.visuals,
 	player = ASSETS.player,
 	combat = ASSETS.combat,
+	dashboard = ASSETS.dashboard,
+	chain = ASSETS.chain,
+	credits = ASSETS.credits,
+	settings = ASSETS.settings,
+	misc = ASSETS.misc,
 }
 
 local function imageAsset(id)
@@ -127,6 +124,7 @@ end
 local WINDOWS = {
 	{name = "Players",   icon = ASSETS.players},
 	{name = "Dashboard", icon = ASSETS.dashboard},
+	{name = "Credits",   icon = ASSETS.credits},
 }
 
 local COLLAPSED_SIZE = UDim2.fromOffset(190, 40)
@@ -175,7 +173,7 @@ local cleanups = {}
 local destroyed = false
 
 local Library = {
-	Name = "Halo UI",
+	Name = "Foki Best UI",
 	Version = "1.0.0",
 	Title = nil,
 	Flags = {},
@@ -255,11 +253,11 @@ local function resolveImage(target)
 					imageTextures[target.id] = texture
 				else
 					imageTextures[target.id] = false
-					warn("[Halo UI] Image asset has no texture:", target.id)
+					warn("[Best UI] Image asset has no texture:", target.id)
 				end
 			else
 				imageTextures[target.id] = false
-				warn("[Halo UI] Could not resolve image asset:", target.id, ok and "(empty)" or tostring(objects))
+				warn("[Best UI] Could not resolve image asset:", target.id, ok and "(empty)" or tostring(objects))
 			end
 		end
 	end
@@ -272,7 +270,7 @@ end
 
 local function font(weight)
 	if USE_ORIGINAL_FONT then
-		return Font.new(ASSETS.font, weight, Enum.FontStyle.Normal)
+		return Font.new("rbxassetid://12187365364", weight, Enum.FontStyle.Normal)
 	end
 	return Font.new("rbxasset://fonts/families/GothamSSm.json", weight, Enum.FontStyle.Normal)
 end
@@ -402,13 +400,13 @@ end
 
 local function themeWindowTransparency()
 	if CURRENT_THEME == "Midnight" then
-		return .18
+		return .28
 	elseif CURRENT_THEME == "Black" then
-		return .12
+		return .22
 	elseif CURRENT_THEME == "Light" then
-		return .16
+		return .85
 	end
-	return WINDOW_BG_T
+	return .5
 end
 
 local function themeFieldColor()
@@ -697,6 +695,393 @@ frame:GetPropertyChangedSignal("Size"):Connect(syncShadow)
 frame:GetPropertyChangedSignal("Visible"):Connect(syncShadow)
 frameScale:GetPropertyChangedSignal("Scale"):Connect(syncShadow)
 
+local blurRegion
+local createBlurRegion
+local removeWindowBlur
+
+do
+	local BLUR_NEAR_LIMIT = 1.6
+	local BLUR_INTERIOR_DEPTH = .6
+	local BLUR_RINGS = {
+		{fraction = .45, min = 6, max = 16, depth = .3},
+		{fraction = .2, min = 4.5, max = 7, depth = .15},
+	}
+	local BLUR_THIN = .001
+	local BLUR_GLASS_TRANSPARENCY = .995
+	local BLUR_CAMERA_OFFSET = CFrame.Angles(0, math.rad(90), 0)
+	local blurCamera = workspace.CurrentCamera
+	local blurFolder
+	local blurDepthOfField
+
+	local function attachWindowBlur()
+		blurCamera = workspace.CurrentCamera
+		if not blurCamera then
+			return
+		end
+
+		if not blurFolder then
+			blurFolder = new("Folder", {Name = "exe_glass_blur"})
+		end
+		blurFolder.Parent = blurCamera
+
+		if not blurDepthOfField or not blurDepthOfField.Parent then
+			blurDepthOfField = new("DepthOfFieldEffect", {
+				Name = "exe_glass_dof",
+				FarIntensity = 0,
+				FocusDistance = 51.6,
+				InFocusRadius = 50,
+				NearIntensity = 1,
+				Enabled = false,
+			})
+		end
+		blurDepthOfField.Parent = blurCamera
+	end
+
+	local function makeBlurPart(shape)
+		return new("Part", {
+			Name = "Glass",
+			Shape = shape,
+			Material = Enum.Material.Glass,
+			Transparency = 1,
+			Color = WHITE,
+			Anchored = true,
+			CanCollide = false,
+			CanQuery = false,
+			CanTouch = false,
+			CastShadow = false,
+			Size = Vector3.new(BLUR_THIN, BLUR_THIN, BLUR_THIN),
+		}, blurFolder)
+	end
+
+	local function buildWindowBlurPrimitives(x, y, width, height, radius, amount, maxBleed)
+		local primitives = {}
+
+		local function addRect(left, top, right, bottom, depth)
+			if right - left > .05 and bottom - top > .05 then
+				primitives[#primitives + 1] = {
+					"rect",
+					(left + right) / 2,
+					(top + bottom) / 2,
+					right - left,
+					bottom - top,
+					0,
+					depth,
+				}
+			end
+		end
+
+		local function shrink(inset)
+			inset = math.min(inset, math.min(width, height) / 2 - 1)
+			return x + inset, y + inset, width - 2 * inset, height - 2 * inset, math.max(radius - inset, 0)
+		end
+
+		local function addRoundedRect(depth, inset)
+			local left, top, w, h, r = shrink(inset)
+			addRect(left + r, top, left + w - r, top + h, depth)
+			addRect(left, top + r, left + w, top + h - r, depth)
+
+			if r > .5 then
+				for _, corner in ipairs({
+					{left + r, top + r},
+					{left + w - r, top + r},
+					{left + w - r, top + h - r},
+					{left + r, top + h - r},
+				}) do
+					primitives[#primitives + 1] = {"cyl", corner[1], corner[2], 2 * r, 2 * r, 0, depth}
+				end
+			end
+		end
+
+		local function depthAt(depth)
+			return BLUR_NEAR_LIMIT - (BLUR_NEAR_LIMIT - depth) * amount
+		end
+
+		addRoundedRect(depthAt(BLUR_INTERIOR_DEPTH), maxBleed * (1 - depthAt(BLUR_INTERIOR_DEPTH) / BLUR_NEAR_LIMIT))
+
+		for _, ring in ipairs(BLUR_RINGS) do
+			local depth = depthAt(ring.depth)
+			local inset = maxBleed * math.clamp((BLUR_NEAR_LIMIT - depth) / BLUR_NEAR_LIMIT, 0, 1)
+			local left, top, w, h, r = shrink(inset)
+			local thickness = math.min(math.clamp(radius * ring.fraction, ring.min, ring.max), math.min(w, h) / 2)
+
+			addRect(left + r, top, left + w - r, top + thickness, depth)
+			addRect(left + r, top + h - thickness, left + w - r, top + h, depth)
+			addRect(left, top + r, left + thickness, top + h - r, depth)
+			addRect(left + w - thickness, top + r, left + w, top + h - r, depth)
+
+			if r > .5 then
+				local outer = r
+				local inner = math.max(r - thickness, 0)
+				local segments = math.clamp(math.ceil(r / 6), 3, 7)
+				local angleStep = (math.pi / 2) / segments
+				local halfStep = angleStep / 2
+				local outerRadius = outer * (1 + math.cos(halfStep)) / 2
+				local innerRadius = inner * math.cos(halfStep)
+				local radial = outerRadius - innerRadius
+				local tangential = 2 * outer * math.sin(halfStep) + .8
+				local middle = (outerRadius + innerRadius) / 2
+
+				for _, corner in ipairs({
+					{left + r, top + r, math.pi},
+					{left + w - r, top + r, math.pi * 1.5},
+					{left + w - r, top + h - r, 0},
+					{left + r, top + h - r, math.pi * .5},
+				}) do
+					for index = 0, segments - 1 do
+						local angle = corner[3] + angleStep * (index + .5)
+						primitives[#primitives + 1] = {
+							"rect",
+							corner[1] + math.cos(angle) * middle,
+							corner[2] + math.sin(angle) * middle,
+							tangential,
+							radial,
+							angle + math.pi / 2,
+							depth,
+						}
+					end
+				end
+			end
+		end
+
+		return primitives
+	end
+
+	local function blurPrimitiveToLocal(primitive, unitsPerPixel, halfWidth, halfHeight)
+		local kind, centerX, centerY, width, height, rotation, depth =
+			primitive[1], primitive[2], primitive[3], primitive[4], primitive[5], primitive[6], primitive[7]
+		local position = Vector3.new(
+			(centerX - halfWidth) * unitsPerPixel * depth,
+			(halfHeight - centerY) * unitsPerPixel * depth,
+			-depth
+		)
+
+		if kind == "cyl" then
+			return CFrame.new(position) * BLUR_CAMERA_OFFSET,
+				Vector3.new(BLUR_THIN, height * unitsPerPixel * depth, height * unitsPerPixel * depth)
+		end
+
+		return CFrame.new(position) * CFrame.Angles(0, 0, -rotation),
+			Vector3.new(width * unitsPerPixel * depth, height * unitsPerPixel * depth, BLUR_THIN)
+	end
+
+	local function setWindowBlurVisible(region, visible)
+		if region.visible == visible then
+			return
+		end
+		region.visible = visible
+		for _, part in ipairs(region.used) do
+			part.Transparency = visible and BLUR_GLASS_TRANSPARENCY or 1
+		end
+	end
+
+	local function rebuildWindowBlur(region, x, y, width, height, radius, unitsPerPixel, halfWidth, halfHeight, maxBleed)
+		local primitives = buildWindowBlurPrimitives(
+			x + .5,
+			y + .5,
+			width - 1,
+			height - 1,
+			math.max(radius - .5, 0),
+			region.amount,
+			maxBleed
+		)
+		local blocks, cylinders, used, localFrames = 0, 0, {}, {}
+
+		for index, primitive in ipairs(primitives) do
+			local part
+			if primitive[1] == "cyl" then
+				cylinders = cylinders + 1
+				part = region.cylinders[cylinders] or makeBlurPart(Enum.PartType.Cylinder)
+				region.cylinders[cylinders] = part
+			else
+				blocks = blocks + 1
+				part = region.blocks[blocks] or makeBlurPart(Enum.PartType.Block)
+				region.blocks[blocks] = part
+			end
+
+			local localFrame, size = blurPrimitiveToLocal(primitive, unitsPerPixel, halfWidth, halfHeight)
+			part.Size = size
+			used[index], localFrames[index] = part, localFrame
+		end
+
+		for index = blocks + 1, #region.blocks do
+			region.blocks[index].Transparency = 1
+		end
+		for index = cylinders + 1, #region.cylinders do
+			region.cylinders[index].Transparency = 1
+		end
+		for _, part in ipairs(used) do
+			part.Transparency = region.visible and BLUR_GLASS_TRANSPARENCY or 1
+		end
+
+		region.used = used
+		region.localFrames = localFrames
+	end
+
+	function removeWindowBlur(region)
+		if region.removed then
+			return
+		end
+		region.removed = true
+		for _, part in ipairs(region.blocks) do
+			part:Destroy()
+		end
+		for _, part in ipairs(region.cylinders) do
+			part:Destroy()
+		end
+	end
+
+	local blurRegions = {}
+
+	function createBlurRegion(guiFrame, radiusFn)
+		local region = {
+			frame = guiFrame,
+			radius = radiusFn,
+			amount = 0,
+			target = 0,
+			speed = 10,
+			blocks = {},
+			cylinders = {},
+			used = {},
+			localFrames = {},
+			visible = false,
+		}
+		blurRegions[#blurRegions + 1] = region
+		return region
+	end
+
+	local function isGuiVisible(object)
+		while object do
+			if object:IsA("GuiObject") and not object.Visible then
+				return false
+			end
+			if object:IsA("LayerCollector") then
+				return object.Enabled and object.Parent ~= nil
+			end
+			object = object.Parent
+		end
+		return false
+	end
+
+	local function updateWindowBlur(deltaTime)
+		if not blurCamera or not blurCamera.Parent then
+			attachWindowBlur()
+			if not blurCamera then
+				return
+			end
+		end
+
+		local viewportSize = blurCamera.ViewportSize
+		if viewportSize.Y <= 0 then
+			return
+		end
+
+		local cameraFrame = blurCamera.CFrame
+		local tangent = math.tan(math.rad(blurCamera.FieldOfView) / 2)
+		local unitsPerPixel = 2 * tangent / viewportSize.Y
+		local halfWidth, halfHeight = viewportSize.X / 2, viewportSize.Y / 2
+		local maxBleed = viewportSize.Y * .014
+
+		local parts, frames = {}, {}
+
+		for index = #blurRegions, 1, -1 do
+			local region = blurRegions[index]
+			local live = region.frame:IsDescendantOf(game)
+			if live then
+				region.wasLive = true
+			end
+			if region.removed or (region.wasLive and not live) then
+				if not region.removed then
+					removeWindowBlur(region)
+				end
+				table.remove(blurRegions, index)
+			else
+				if region.amount ~= region.target then
+					region.amount = region.amount
+						+ (region.target - region.amount) * (1 - math.exp(-deltaTime * region.speed))
+					if math.abs(region.target - region.amount) < .01 then
+						region.amount = region.target
+					end
+				end
+
+				local visible = USE_BLUR and region.amount >= .02 and isGuiVisible(region.frame)
+				if visible then
+					local host = region.frame:FindFirstAncestorWhichIsA("LayerCollector")
+					local position = region.frame.AbsolutePosition - (host and host.AbsolutePosition or Vector2.zero)
+					local size = region.frame.AbsoluteSize
+					if size.X >= 2 and size.Y >= 2 then
+						local radius = math.min(region.radius(), size.X / 2, size.Y / 2)
+						local key = string.format(
+							"%.2f|%.2f|%.2f|%.2f|%.2f|%.4f|%.0f|%.0f|%.2f",
+							position.X, position.Y, size.X, size.Y, radius,
+							blurCamera.FieldOfView, viewportSize.X, viewportSize.Y, region.amount
+						)
+
+						if key ~= region.key then
+							region.key = key
+							rebuildWindowBlur(
+								region, position.X, position.Y, size.X, size.Y, radius,
+								unitsPerPixel, halfWidth, halfHeight, maxBleed
+							)
+						end
+
+						setWindowBlurVisible(region, true)
+						for partIndex, part in ipairs(region.used) do
+							parts[#parts + 1] = part
+							frames[#frames + 1] = cameraFrame * region.localFrames[partIndex]
+						end
+					else
+						visible = false
+					end
+				end
+
+				if not visible then
+					setWindowBlurVisible(region, false)
+				end
+			end
+		end
+
+		if blurDepthOfField then
+			blurDepthOfField.Enabled = #parts > 0
+		end
+		if #parts > 0 then
+			workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+		end
+	end
+
+	attachWindowBlur()
+	listen(workspace:GetPropertyChangedSignal("CurrentCamera"), attachWindowBlur)
+
+	local blurBinding = "exe_window_glass_blur_" .. tostring(os.clock()):gsub("%.", "")
+	local lastBlurUpdate = os.clock()
+	RunService:BindToRenderStep(blurBinding, Enum.RenderPriority.Camera.Value + 1, function()
+		local now = os.clock()
+		local deltaTime = math.min(now - lastBlurUpdate, .1)
+		lastBlurUpdate = now
+
+		local ok, err = pcall(updateWindowBlur, deltaTime)
+		if not ok then
+			warn("[Best UI] Window blur failed: " .. tostring(err))
+		end
+	end)
+
+	blurRegion = createBlurRegion(frame, function()
+		return frameCorner.CornerRadius.Offset * frameScale.Scale
+	end)
+
+	cleanups[#cleanups + 1] = function()
+		RunService:UnbindFromRenderStep(blurBinding)
+		for _, region in ipairs(blurRegions) do
+			removeWindowBlur(region)
+		end
+		table.clear(blurRegions)
+		if blurFolder then
+			blurFolder:Destroy()
+		end
+		if blurDepthOfField then
+			blurDepthOfField:Destroy()
+		end
+	end
+end
 
 local pages = {}
 local scrolls = {}
@@ -3976,12 +4361,20 @@ do
 	end
 
 	local function openPanel()
+		state.opened = true
+		state.closeToken = state.closeToken + 1
+
 		if frame.Visible then
+			tween(frame, panel, {BackgroundTransparency = themeWindowTransparency()})
+			for _, page in pairs(pages) do
+				tween(page, panel, {GroupTransparency = 0})
+			end
+			tween(windowControls, panel, {GroupTransparency = 0})
+			tween(shadow, panel, {ImageTransparency = 0})
+			blurRegion.target = 1
+			blurRegion.speed = 10
 			return
 		end
-
-		state.opened = true
-		state.closeToken += 1
 
 		frame.Visible = true
 		frame.BackgroundTransparency = 1
@@ -3998,6 +4391,8 @@ do
 			tween(page, panel, {GroupTransparency = 0})
 		end
 		tween(windowControls, panel, {GroupTransparency = 0})
+		blurRegion.target = 1
+		blurRegion.speed = 10
 
 		if state.fullscreen then
 			tween(frameScale, panel, {Scale = 1})
@@ -4013,7 +4408,7 @@ do
 		end
 
 		state.opened = false
-		state.closeToken += 1
+		state.closeToken = state.closeToken + 1
 		local token = state.closeToken
 
 		tween(frame, panel, {BackgroundTransparency = 1})
@@ -4022,6 +4417,8 @@ do
 		end
 		tween(shadow, panel, {ImageTransparency = 1})
 		tween(windowControls, panel, {GroupTransparency = 1})
+		blurRegion.target = 0
+		blurRegion.speed = 12
 		tween(frameScale, panel, {Scale = 1.2})
 
 		task.wait(.5)
@@ -4219,16 +4616,27 @@ local button = new("ImageButton", {
 	AnchorPoint = Vector2.new(.5, 0),
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = COLLAPSED_SIZE,
-	Image = "",
-	BackgroundColor3 = Color3.fromRGB(19, 19, 21),
-	BackgroundTransparency = .12,
-	BorderSizePixel = 0,
+	BackgroundTransparency = 1,
+	Image = ASSETS.pill,
+	ImageTransparency = 0,
+	ScaleType = Enum.ScaleType.Slice,
+	SliceCenter = Rect.new(511, 223, 512, 335),
 }, holder)
-new("UICorner", {CornerRadius = UDim.new(1, 0)}, button)
-new("UIStroke", {Color = Color3.fromRGB(70, 70, 74), Transparency = .35, Thickness = 1}, button)
 
 local buttonScale = new("UIScale", {Name = "scale", Scale = 1}, button)
 
+new("ImageLabel", {
+	Name = "cover",
+	AnchorPoint = Vector2.new(.5, 0),
+	Position = UDim2.new(.5, 0, 0, 0),
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	Image = ASSETS.pill,
+	ImageTransparency = 1,
+	ScaleType = Enum.ScaleType.Slice,
+	SliceCenter = Rect.new(512, 223, 512, 335),
+	ZIndex = 100,
+}, button)
 
 local page = new("Frame", {
 	Name = "page",
@@ -4282,7 +4690,7 @@ local openIcon = new("ImageLabel", {
 	Name = "icon",
 	AnchorPoint = Vector2.new(.5, .5),
 	Position = UDim2.fromScale(.5, .5),
-	Size = UDim2.fromOffset(34, 34),
+	Size = UDim2.new(1, 0, 0, 26),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
@@ -4340,7 +4748,7 @@ local function accessibility(open)
 		pageLayout:JumpTo(options)
 
 		tween(button, info, {Size = EXPANDED_SIZE})
-		tween(button, info, {BackgroundTransparency = .12})
+		tween(button, info, {ImageTransparency = 0})
 		tween(buttonScale, info, {Scale = 1.2})
 
 		task.spawn(function()
@@ -4418,7 +4826,7 @@ listen(UserInputService.InputBegan, function()
 	if not onFrame then
 		accessibility(false)
 
-		tween(button, info, {BackgroundTransparency = .25})
+		tween(button, info, {ImageTransparency = .8})
 		tween(buttonScale, info, {Scale = .7})
 	end
 end)
@@ -4434,6 +4842,48 @@ local HttpService = game:GetService("HttpService")
 local TextService = game:GetService("TextService")
 local PlayerGui = player:WaitForChild("PlayerGui")
 
+do
+	local creditsScroll = scrolls.Credits
+	local placeholder = creditsScroll:FindFirstChild("placeholder")
+	if placeholder then
+		placeholder:Destroy()
+	end
+
+	new("UIListLayout", {
+		Padding = UDim.new(0, 8),
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, creditsScroll)
+	new("UIPadding", {
+		PaddingTop = UDim.new(0, 10),
+		PaddingBottom = UDim.new(0, 50),
+		PaddingLeft = UDim.new(0, 20),
+		PaddingRight = UDim.new(0, 20),
+	}, creditsScroll)
+
+	local creditOrder = 0
+	local function addCredit(text, big)
+		creditOrder = creditOrder + 1
+		return new("TextLabel", {
+			LayoutOrder = creditOrder,
+			Size = UDim2.new(1, 0, 0, big and 32 or 22),
+			BackgroundTransparency = 1,
+			FontFace = font(big and Enum.FontWeight.SemiBold or Enum.FontWeight.Medium),
+			Text = text,
+			TextSize = big and 22 or 15,
+			TextColor3 = WHITE,
+			TextTransparency = big and .1 or .4,
+			TextWrapped = true,
+		}, creditsScroll)
+	end
+
+	addCredit(Library.Name, true)
+	addCredit("v" .. Library.Version .. "  -  by Foki")
+
+	function Library:AddCredit(text)
+		addCredit(tostring(text), false)
+	end
+end
 
 local Glass = {}
 
@@ -4500,8 +4950,22 @@ function Glass.new(opts)
 		StrokeTransparency = strokeTransparency,
 	}
 
-	-- Kept for callers using the old surface API. No scene blur is created.
-	g.BlurRegion = {SetTarget = function() end}
+	if opts.Blur ~= false then
+		local region = createBlurRegion(fill, function()
+			return radius
+		end)
+		region.target = 1
+		region.speed = 10
+		g.Region = region
+		g.BlurRegion = {
+			SetTarget = function(_, target, speed)
+				region.target = tonumber(target) or 0
+				region.speed = tonumber(speed) or region.speed
+			end,
+		}
+	else
+		g.BlurRegion = {SetTarget = function() end}
+	end
 
 	root:GetPropertyChangedSignal("Parent"):Connect(function()
 		local parent = root.Parent
@@ -4515,6 +4979,9 @@ function Glass.new(opts)
 	end)
 
 	function g:Destroy()
+		if self.Region then
+			removeWindowBlur(self.Region)
+		end
 		root:Destroy()
 	end
 
@@ -4541,7 +5008,6 @@ function Glass.surfaceFade(g, visible, duration)
 	end
 end
 
-Library.Surface = Glass
 Library.Glass = Glass
 
 local notifyGui = new("ScreenGui", {
@@ -4942,7 +5408,7 @@ for _, method in ipairs({
 end
 
 do
-local CONFIG_FOLDER = "HaloUI"
+	local CONFIG_FOLDER = "FokiUI"
 	local SESSION_FILE = CONFIG_FOLDER .. "/_session.json"
 	local knownConfigs = {}
 	local configsChangedHook
@@ -5323,6 +5789,14 @@ function Window:AddSettingsTab()
 		end,
 	})
 	interface:AddToggle({
+		Title = "Window blur",
+		Default = USE_BLUR,
+		Flag = "ui_blur",
+		Callback = function(on)
+			USE_BLUR = on
+		end,
+	})
+	interface:AddToggle({
 		Title = "Fade animations",
 		Default = DASHBOARD_FADE,
 		Flag = "ui_fade",
@@ -5498,7 +5972,7 @@ function Library:Close()
 end
 
 function Library:Toggle()
-	if frame.Visible and state.opened and pages.Dashboard.Visible then
+	if frame.Visible and state.opened then
 		self:Close()
 	else
 		self:Open()
@@ -5673,12 +6147,14 @@ local function globalEnvironments()
 	return list
 end
 
-local GLOBAL_NAMES = {"HaloUI"}
+local GLOBAL_NAMES = {"BestUI", "FokiUI"}
 
 for _, env in ipairs(globalEnvironments()) do
-	local previous = rawget(env, "HaloUI")
-	if type(previous) == "table" and previous ~= Library and type(previous.Unload) == "function" then
-		pcall(previous.Unload, previous)
+	for _, name in ipairs(GLOBAL_NAMES) do
+		local previous = rawget(env, name)
+		if type(previous) == "table" and previous ~= Library and type(previous.Unload) == "function" then
+			pcall(previous.Unload, previous)
+		end
 	end
 end
 
