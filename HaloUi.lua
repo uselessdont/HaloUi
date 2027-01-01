@@ -4220,12 +4220,11 @@ local button = new("ImageButton", {
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = COLLAPSED_SIZE,
 	Image = "",
-	BackgroundColor3 = Color3.fromRGB(19, 19, 21),
-	BackgroundTransparency = .12,
+	BackgroundColor3 = BLACK,
+	BackgroundTransparency = 0,
 	BorderSizePixel = 0,
 }, holder)
 new("UICorner", {CornerRadius = UDim.new(1, 0)}, button)
-new("UIStroke", {Color = Color3.fromRGB(70, 70, 74), Transparency = .35, Thickness = 1}, button)
 
 local buttonScale = new("UIScale", {Name = "scale", Scale = 1}, button)
 
