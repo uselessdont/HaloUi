@@ -75,7 +75,6 @@ local function imageAsset(id)
 end
 
 local WINDOWS = {
-	{name = "Players",   nativeIcon = "people"},
 	{name = "Dashboard", icon = ASSETS.dashboard},
 	{name = "Credits",   icon = ASSETS.credits},
 }
@@ -4074,19 +4073,19 @@ local dropPoint = new("Frame", {
 	BackgroundColor3 = BLACK,
 	BackgroundTransparency = COLLAPSED_TRANSPARENCY,
 	BorderSizePixel = 0,
-	ZIndex = 9,
+	ZIndex = 11,
 }, button)
 new("UICorner", {CornerRadius = UDim.new(0, 8)}, dropPoint)
 
 local dropBody = new("Frame", {
 	Name = "drop_body",
-	Size = UDim2.new(1, 0, 0, 24),
+	Size = UDim2.new(1, 0, 0, 30),
 	BackgroundColor3 = BLACK,
 	BackgroundTransparency = COLLAPSED_TRANSPARENCY,
 	BorderSizePixel = 0,
-	ZIndex = 9,
+	ZIndex = 11,
 }, button)
-new("UICorner", {CornerRadius = UDim.new(0, 12)}, dropBody)
+new("UICorner", {CornerRadius = UDim.new(0, 15)}, dropBody)
 
 local buttonScale = new("UIScale", {Name = "scale", Scale = 1}, button)
 
@@ -4098,7 +4097,7 @@ local page = new("Frame", {
 	Size = UDim2.new(1, -120, 1, -2),
 	BackgroundTransparency = 1,
 	ClipsDescendants = false,
-	ZIndex = 10,
+	ZIndex = 12,
 }, button)
 
 local pageLayout = new("UIPageLayout", {
@@ -4136,20 +4135,21 @@ new("UIListLayout", {
 
 local openButton = new("ImageButton", {
 	Name = "open",
-	Size = UDim2.fromOffset(52, 52),
+	Size = UDim2.fromOffset(44, 44),
 	BackgroundTransparency = 1,
+	ZIndex = 13,
 }, front)
 
 local openIcon = new("ImageLabel", {
 	Name = "icon",
 	AnchorPoint = Vector2.new(.5, .5),
-	Position = UDim2.new(.5, 0, .5, 5),
-	Size = UDim2.fromOffset(64, 64),
+	Position = UDim2.fromScale(.5, .5),
+	Size = UDim2.fromOffset(42, 42),
 	BackgroundTransparency = 1,
 	Image = "",
 	ImageColor3 = WHITE,
 	ScaleType = Enum.ScaleType.Fit,
-	ZIndex = 12,
+	ZIndex = 14,
 }, openButton)
 registerImage(openIcon, ASSETS.open)
 local openIconScale = new("UIScale", {Name = "scale", Scale = 1}, openIcon)
@@ -4162,6 +4162,7 @@ local options = new("Frame", {
 	BackgroundTransparency = 1,
 	ClipsDescendants = true,
 	LayoutOrder = 1,
+	ZIndex = 12,
 }, page)
 
 new("UIListLayout", {
@@ -4175,94 +4176,39 @@ new("UIListLayout", {
 
 local optionButtons = {}
 
-local function createPeopleIcon(parent)
-	local parts = {}
-
-	local function addPart(name, position, size)
-		local part = new("Frame", {
-			Name = name,
-			Position = position,
-			Size = size,
-			BackgroundColor3 = WHITE,
-			BorderSizePixel = 0,
-			ZIndex = 12,
-		}, parent)
-		new("UICorner", {CornerRadius = UDim.new(1, 0)}, part)
-		parts[#parts + 1] = part
-		return part
-	end
-
-	addPart("left_body", UDim2.fromOffset(1, 15), UDim2.fromOffset(13, 10))
-	addPart("right_body", UDim2.fromOffset(12, 15), UDim2.fromOffset(13, 10))
-	addPart("left_head", UDim2.fromOffset(3, 4), UDim2.fromOffset(9, 9))
-	addPart("right_head", UDim2.fromOffset(14, 4), UDim2.fromOffset(9, 9))
-	return parts
-end
-
 for i, data in ipairs(WINDOWS) do
 	local opt = new("ImageButton", {
 		Name = data.name,
 		LayoutOrder = i,
 		Size = UDim2.fromOffset(40, 40),
 		BackgroundTransparency = 1,
+		ZIndex = 13,
 	}, options)
 
-	local icon = new("Frame", {
+	local icon = new("ImageLabel", {
 		Name = "icon",
 		AnchorPoint = Vector2.new(.5, .5),
 		Position = UDim2.fromScale(.5, .5),
-		Size = UDim2.fromOffset(26, 26),
+		Size = UDim2.fromOffset(28, 28),
 		BackgroundTransparency = 1,
-		ZIndex = 11,
+		Image = "",
+		ScaleType = Enum.ScaleType.Fit,
+		ZIndex = 14,
 	}, opt)
-
-	local iconImage
-	local tintParts
-	if data.nativeIcon == "people" then
-		tintParts = createPeopleIcon(icon)
-	else
-		iconImage = new("ImageLabel", {
-			Name = "asset",
-			AnchorPoint = Vector2.new(.5, .5),
-			Position = UDim2.fromScale(.5, .5),
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			Image = "",
-			ScaleType = Enum.ScaleType.Fit,
-			ZIndex = 12,
-		}, icon)
-		registerImage(iconImage, data.icon)
-		tintParts = {iconImage}
-	end
+	registerImage(icon, data.icon)
 
 	local iconScale = new("UIScale", {Name = "scale", Scale = 1}, icon)
 
 	optionButtons[i] = {
 		button = opt,
 		icon = icon,
-		image = iconImage,
-		tintParts = tintParts,
 		scale = iconScale,
 		name = data.name,
 	}
 end
 
 local function tweenOptionIcon(option, tweenInfo, properties)
-	if option.image then
-		tween(option.image, tweenInfo, properties)
-		return
-	end
-
-	for _, part in ipairs(option.tintParts) do
-		local partProperties = {}
-		if properties.ImageColor3 then
-			partProperties.BackgroundColor3 = properties.ImageColor3
-		end
-		if properties.ImageTransparency ~= nil then
-			partProperties.BackgroundTransparency = properties.ImageTransparency
-		end
-		tween(part, tweenInfo, partProperties)
-	end
+	tween(option.icon, tweenInfo, properties)
 end
 
 local onFrame = false
