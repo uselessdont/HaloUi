@@ -1,4 +1,4 @@
--- Place HaloUiAssets next to this ModuleScript. Use from a LocalScript.
+-- Halo UI: standalone library. Run on the client.
 --==================================================
 --  ,--.-,,-,--,  ,---.                  _,.---._                 .=-.-. 
 -- /==/  /|=|  |.--.'  \       _.-.    ,-.' , -  `.  .--.-. .-.-./==/_ / 
@@ -14,7 +14,7 @@
                                                                     
 -- Как добавить свои функции (скрипт запускается ПОСЛЕ библиотеки):
 --
---   local UI      = require(script.Parent:WaitForChild("HaloUi"))
+--   local UI = <результат выполнения библиотеки>
 --   local Window  = UI:CreateWindow({Title = "My Script"})
 --   local Tab     = Window:AddTab({Title = "Main", Icon = "eye"})
 --   local Section = Tab:AddSection("Section")
@@ -64,6 +64,7 @@ local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 
 local player = Players.LocalPlayer
+assert(player, "Halo UI must run on the client")
 
 local USE_SHADOW = false
 local WINDOW_BG_T = .16
@@ -79,7 +80,24 @@ local FADE = {
 }
 local USE_ORIGINAL_FONT = true
 
-local ASSETS = require(script.Parent:WaitForChild("HaloUiAssets"))
+local ASSETS = {
+    open = "rbxassetid://78279880692535",
+    visuals = "rbxassetid://131113939999919",
+    player = "rbxassetid://108866945370329",
+    combat = "rbxassetid://120234390786430",
+    search = "rbxassetid://121039455662",
+    palette = "rbxassetid://90417787326719",
+    players = "rbxassetid://11432832657",
+    dashboard = "rbxassetid://11295288868",
+    shadow = "rbxassetid://16286730454",
+    close = "rbxassetid://11293981586",
+    drag = "rbxassetid://12974354535",
+    resize = "rbxassetid://11295287825",
+    restore = "rbxassetid://11295287158",
+    restore_full = "rbxassetid://11422140434",
+    selection = "rbxassetid://18412474498",
+    font = "rbxassetid://12187365364",
+}
 
 local BUILTIN_TAB_ICONS = {
 	visuals = ASSETS.visuals,
