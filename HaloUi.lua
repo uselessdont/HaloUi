@@ -82,6 +82,8 @@ local WINDOWS = {
 local COLLAPSED_SIZE = UDim2.fromOffset(190, 40)
 local EXPANDED_SIZE  = UDim2.fromOffset(270, 40)
 local COLLAPSED_TRANSPARENCY = .2
+local COMPACT_SCALE = .7
+local COMPACT_ICON_SCALE = 1.5
 local WHITE          = Color3.fromRGB(255, 255, 255)
 local ACCENT_COLOR   = WHITE
 local accentUpdaters = {}
@@ -4129,7 +4131,7 @@ local page = new("Frame", {
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = UDim2.new(1, -120, 1, -2),
 	BackgroundTransparency = 1,
-	ClipsDescendants = true,
+	ClipsDescendants = false,
 }, button)
 
 local pageLayout = new("UIPageLayout", {
@@ -4153,7 +4155,7 @@ local front = new("Frame", {
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = UDim2.fromScale(1, 1),
 	BackgroundTransparency = 1,
-	ClipsDescendants = true,
+	ClipsDescendants = false,
 	LayoutOrder = 2,
 }, page)
 
@@ -4174,14 +4176,15 @@ local openButton = new("ImageButton", {
 local openIcon = new("ImageLabel", {
 	Name = "icon",
 	AnchorPoint = Vector2.new(.5, .5),
-	Position = UDim2.fromScale(.5, .5),
-	Size = UDim2.fromOffset(46, 46),
+	Position = UDim2.new(.5, 0, .5, 14),
+	Size = UDim2.fromOffset(56, 56),
 	BackgroundTransparency = 1,
 	Image = "",
+	ImageColor3 = WHITE,
 	ScaleType = Enum.ScaleType.Fit,
 }, openButton)
 registerImage(openIcon, ASSETS.open)
-new("UIScale", {Name = "scale", Scale = 1}, openIcon)
+local openIconScale = new("UIScale", {Name = "scale", Scale = 1}, openIcon)
 
 local options = new("Frame", {
 	Name = "options",
@@ -4233,7 +4236,8 @@ local function accessibility(open)
 		pageLayout:JumpTo(options)
 
 		tween(button, info, {Size = EXPANDED_SIZE, BackgroundTransparency = 0})
-		tween(buttonScale, info, {Scale = 1.2})
+		tween(buttonScale, info, {Scale = 1})
+		tween(openIconScale, info, {Scale = 1})
 
 		task.spawn(function()
 			for _, o in ipairs(optionButtons) do
@@ -4259,6 +4263,8 @@ local function accessibility(open)
 			Size = COLLAPSED_SIZE,
 			BackgroundTransparency = COLLAPSED_TRANSPARENCY,
 		})
+		tween(buttonScale, info, {Scale = 1})
+		tween(openIconScale, info, {Scale = 1})
 	end
 end
 
@@ -4308,7 +4314,8 @@ listen(UserInputService.InputBegan, function()
 	if not onFrame then
 		accessibility(false)
 
-		tween(buttonScale, info, {Scale = .7})
+		tween(buttonScale, info, {Scale = COMPACT_SCALE})
+		tween(openIconScale, info, {Scale = COMPACT_ICON_SCALE})
 	end
 end)
 
