@@ -36,31 +36,24 @@ local FADE = {
 	MaxStagger = 12,
 	Offset = 22,
 }
-local USE_ORIGINAL_FONT = true
-
 local ASSETS = {
-    open = "rbxassetid://78279880692535",
-    visuals = "rbxassetid://131113939999919",
-    player = "rbxassetid://108866945370329",
-    combat = "rbxassetid://120234390786430",
-    search = "rbxassetid://121039455662",
-    palette = "rbxassetid://90417787326719",
-    players = "rbxassetid://11432832657",
-    dashboard = "rbxassetid://11295288868",
-    shadow = "rbxassetid://16286730454",
-    close = "rbxassetid://11293981586",
-    drag = "rbxassetid://12974354535",
-    resize = "rbxassetid://11295287825",
-    restore = "rbxassetid://11295287158",
-    restore_full = "rbxassetid://11422140434",
-    selection = "rbxassetid://18412474498",
-    font = "rbxassetid://12187365364",
+	dashboard = "rbxassetid://138591775470636",
+	credits = "rbxassetid://93778134287293",
+	visuals = "rbxassetid://84468681792706",
+	settings = "rbxassetid://123754837094536",
+	misc = "rbxassetid://76147248438597",
+	search = "rbxassetid://88919398735570",
+	close = "rbxassetid://73748957256621",
+	open = "rbxassetid://118033693314504",
 }
 
 local BUILTIN_TAB_ICONS = {
 	visuals = ASSETS.visuals,
-	player = ASSETS.player,
-	combat = ASSETS.combat,
+	player = ASSETS.misc,
+	combat = ASSETS.misc,
+	settings = ASSETS.settings,
+	credits = ASSETS.credits,
+	misc = ASSETS.misc,
 }
 
 local function imageAsset(id)
@@ -82,7 +75,7 @@ local function imageAsset(id)
 end
 
 local WINDOWS = {
-	{name = "Players",   icon = ASSETS.players},
+	{name = "Players",   icon = ASSETS.misc},
 	{name = "Dashboard", icon = ASSETS.dashboard},
 }
 
@@ -229,9 +222,6 @@ local function resolveImage(target)
 end
 
 local function font(weight)
-	if USE_ORIGINAL_FONT then
-		return Font.new(ASSETS.font, weight, Enum.FontStyle.Normal)
-	end
 	return Font.new("rbxasset://fonts/families/GothamSSm.json", weight, Enum.FontStyle.Normal)
 end
 
@@ -633,7 +623,7 @@ local shadow = new("ImageLabel", {
 	Position = UDim2.fromScale(.5, .5),
 	Size = UDim2.new(1, 88, 1, 88),
 	BackgroundTransparency = 1,
-	Image = ASSETS.shadow,
+	Image = "",
 	ScaleType = Enum.ScaleType.Slice,
 	SliceCenter = Rect.new(512, 512, 512, 512),
 	ImageTransparency = 1,
@@ -1120,7 +1110,7 @@ for _, data in ipairs(WINDOWS) do
 			BackgroundTransparency = 1,
 			ZIndex = 6,
 		}, paletteButton)
-		registerImage(paletteIcon, ASSETS.palette)
+		registerImage(paletteIcon, ASSETS.misc)
 
 		local colorPicker = new("CanvasGroup", {
 			Name = "accent_color_picker",
@@ -3791,15 +3781,17 @@ do
 		ZIndex = 10,
 	}, windowControls)
 
-	new("ImageLabel", {
+	new("TextLabel", {
 		Name = "icon",
 		AnchorPoint = Vector2.new(.5, 0),
 		Position = UDim2.fromScale(.5, 0),
 		Size = UDim2.fromScale(1, .75),
 		BackgroundTransparency = 1,
-		Image = ASSETS.drag,
-		ImageTransparency = .5,
-		ScaleType = Enum.ScaleType.Fit,
+		FontFace = font(Enum.FontWeight.Medium),
+		Text = "...",
+		TextColor3 = WHITE,
+		TextTransparency = .5,
+		TextSize = 18,
 		ZIndex = 10,
 	}, dragButton)
 
@@ -3819,7 +3811,7 @@ do
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, controls)
 
-	local function makeControl(name, order, imageId, rotation)
+	local function makeControl(name, order, imageId, rotation, fallbackText)
 		local btn = new("ImageButton", {
 			Name = name,
 			AutoButtonColor = false,
@@ -3828,55 +3820,64 @@ do
 			BackgroundTransparency = 1,
 		}, controls)
 
-		local icon = new("ImageLabel", {
+		local iconProps = {
 			Name = "icon",
 			AnchorPoint = Vector2.new(.5, .5),
 			Position = UDim2.fromScale(.5, .5),
 			Size = UDim2.fromOffset(20, 20),
 			BackgroundTransparency = 1,
-			Image = imageId,
 			Rotation = rotation or 0,
-			ScaleType = Enum.ScaleType.Fit,
-		}, btn)
+		}
+		local icon
+		if imageId then
+			iconProps.Image = imageId
+			iconProps.ScaleType = Enum.ScaleType.Fit
+			icon = new("ImageLabel", iconProps, btn)
+		else
+			iconProps.FontFace = font(Enum.FontWeight.Medium)
+			iconProps.Text = fallbackText or ""
+			iconProps.TextColor3 = WHITE
+			iconProps.TextSize = 20
+			icon = new("TextLabel", iconProps, btn)
+		end
 		local iconScale = new("UIScale", {Name = "scale", Scale = 1}, icon)
 
-		local selection = new("ImageLabel", {
+		local selection = new("Frame", {
 			Name = "selection",
 			AnchorPoint = Vector2.new(.5, .5),
 			Position = UDim2.fromScale(.5, .5),
 			Size = UDim2.fromOffset(40, 40),
+			BackgroundColor3 = WHITE,
 			BackgroundTransparency = 1,
-			Image = ASSETS.selection,
-			ImageTransparency = 1,
-			ScaleType = Enum.ScaleType.Fit,
 		}, btn)
+		new("UICorner", {CornerRadius = UDim.new(1, 0)}, selection)
+		local selectionStroke = new("UIStroke", {
+			Color = WHITE,
+			Transparency = 1,
+			Thickness = 1.5,
+		}, selection)
 		local selectionScale = new("UIScale", {Name = "scale", Scale = .5}, selection)
 
-		return btn, icon, iconScale, selection, selectionScale
+		return btn, icon, iconScale, selectionStroke, selectionScale
 	end
 
-	local restoreBtn, restoreIcon, restoreIconScale, restoreSel, restoreSelScale = makeControl("restore", 1, ASSETS.restore_full)
-	local resizeBtn, resizeIcon, resizeIconScale, resizeSel, resizeSelScale = makeControl("resize", 3, ASSETS.resize, 90)
+	local restoreBtn, restoreIcon, restoreIconScale, restoreSel, restoreSelScale =
+		makeControl("restore", 1, nil, 0, "□")
+	local resizeBtn, resizeIcon, resizeIconScale, resizeSel, resizeSelScale =
+		makeControl("resize", 3, nil, 90, "↔")
 
-	local resizeDisabled = new("ImageLabel", {
+	local resizeDisabled = new("TextLabel", {
 		Name = "resize_disabled",
 		LayoutOrder = 3,
 		Size = UDim2.fromOffset(50, 50),
 		BackgroundTransparency = 1,
+		FontFace = font(Enum.FontWeight.Medium),
+		Text = "↔",
+		TextColor3 = WHITE,
+		TextTransparency = .8,
+		TextSize = 20,
 		Visible = false,
 	}, controls)
-
-	new("ImageLabel", {
-		Name = "icon",
-		AnchorPoint = Vector2.new(.5, .5),
-		Position = UDim2.fromScale(.5, .5),
-		Size = UDim2.fromOffset(20, 20),
-		BackgroundTransparency = 1,
-		Image = ASSETS.resize,
-		ImageTransparency = .8,
-		Rotation = 90,
-		ScaleType = Enum.ScaleType.Fit,
-	}, resizeDisabled)
 
 	local function setFullscreen(on, transform, deleteCache)
 		state.fullscreen = on
@@ -3888,7 +3889,7 @@ do
 		syncShadow()
 		resizeBtn.Visible = not on
 		resizeDisabled.Visible = on
-		restoreIcon.Image = on and ASSETS.restore_full or ASSETS.restore
+		restoreIcon.Text = on and "□" or "↗"
 
 		if on then
 			if not deleteCache then
@@ -4022,7 +4023,7 @@ do
 		if resizing then
 			resizing = false
 			tween(resizeIconScale, winInfo, {Scale = 1})
-			tween(resizeSel, winInfo, {ImageTransparency = 1})
+			tween(resizeSel, winInfo, {Transparency = 1})
 			tween(resizeSelScale, winInfo, {Scale = .5})
 		end
 
@@ -4059,16 +4060,16 @@ do
 			if isBusy and isBusy() then
 				return
 			end
-			sel.ImageTransparency = 1
+			sel.Transparency = 1
 			selScale.Scale = .5
 			tween(iconScale, winInfo, {Scale = 1.2})
-			tween(sel, winInfo, {ImageTransparency = .8})
+			tween(sel, winInfo, {Transparency = .8})
 			tween(selScale, winInfo, {Scale = 1})
 		end)
 
 		btn.MouseButton1Down:Connect(function()
 			tween(iconScale, winInfo, {Scale = .5})
-			tween(sel, winInfo, {ImageTransparency = .9})
+			tween(sel, winInfo, {Transparency = .9})
 			tween(selScale, winInfo, {Scale = .8})
 		end)
 
@@ -4077,7 +4078,7 @@ do
 				return
 			end
 			tween(iconScale, winInfo, {Scale = 1})
-			tween(sel, winInfo, {ImageTransparency = 1})
+			tween(sel, winInfo, {Transparency = 1})
 			tween(selScale, winInfo, {Scale = .5})
 		end)
 	end
@@ -4112,15 +4113,12 @@ local button = new("ImageButton", {
 	AnchorPoint = Vector2.new(.5, 0),
 	Position = UDim2.new(.5, 0, 0, 0),
 	Size = COLLAPSED_SIZE,
-	Image = "rbxassetid://91331674599520",
-	ImageColor3 = BLACK,
-	ImageTransparency = COLLAPSED_TRANSPARENCY,
-	ScaleType = Enum.ScaleType.Slice,
-	SliceCenter = Rect.new(511, 223, 512, 335),
+	Image = "",
 	BackgroundColor3 = BLACK,
-	BackgroundTransparency = 1,
+	BackgroundTransparency = COLLAPSED_TRANSPARENCY,
 	BorderSizePixel = 0,
 }, holder)
+new("UICorner", {CornerRadius = UDim.new(1, 0)}, button)
 
 local buttonScale = new("UIScale", {Name = "scale", Scale = 1}, button)
 
@@ -4182,7 +4180,7 @@ local openIcon = new("ImageLabel", {
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
 }, openButton)
-registerImage(openIcon, "rbxassetid://118033693314504")
+registerImage(openIcon, ASSETS.open)
 new("UIScale", {Name = "scale", Scale = 1}, openIcon)
 
 local options = new("Frame", {
@@ -4234,7 +4232,7 @@ local function accessibility(open)
 	if open then
 		pageLayout:JumpTo(options)
 
-		tween(button, info, {Size = EXPANDED_SIZE, ImageTransparency = 0})
+		tween(button, info, {Size = EXPANDED_SIZE, BackgroundTransparency = 0})
 		tween(buttonScale, info, {Scale = 1.2})
 
 		task.spawn(function()
@@ -4257,7 +4255,10 @@ local function accessibility(open)
 	else
 		pageLayout:JumpTo(front)
 
-		tween(button, info, {Size = COLLAPSED_SIZE, ImageTransparency = COLLAPSED_TRANSPARENCY})
+		tween(button, info, {
+			Size = COLLAPSED_SIZE,
+			BackgroundTransparency = COLLAPSED_TRANSPARENCY,
+		})
 	end
 end
 
