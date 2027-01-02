@@ -4,20 +4,15 @@ Ui libary for roblox actually
 
 ## Плавающая капля
 
-`HaloUi.lua` — клиентский ModuleScript. Он создаёт плавающую каплю с анимацией
-раскрытия и пустым контейнером `Content` для вашего интерфейса:
+`HaloUi.lua` автоматически создаёт каплю и таблицу игроков при загрузке на
+клиенте. Созданный виджет доступен через `HaloUi.Instance`:
 
 ```lua
 local HaloUi = require(path.to.HaloUi)
-local pill = HaloUi.new({
-    -- Необязательно: PillImage = "rbxassetid://...",
-    -- Необязательно: OpenIcon = "rbxassetid://...",
-})
+local pill = HaloUi.Instance
 
 -- Добавьте свои GuiObject в pill.Content.
-pill:SetExpanded(true)
 pill:Toggle()
-pill:Destroy()
 ```
 
 ## Ассеты
@@ -37,25 +32,8 @@ pill:Destroy()
 Все ассеты доступны через `HaloUi.Assets`. Иконка Credits использует
 увеличенный размер `HaloUi.IconSizes.credits = 30`.
 
-## Лидерборд
-
-```lua
-pill:AddLeaderboard({
-    Title = "Leaderboard",
-    ScoreName = "Score",
-    GetScore = function(player)
-        local leaderstats = player:FindFirstChild("leaderstats")
-        local score = leaderstats and leaderstats:FindFirstChild("Score")
-        return score and score.Value or 0
-    end,
-    RefreshRate = 1,
-})
-```
-
 По умолчанию капля раскрывается при наведении мыши и переключается нажатием на
-сенсорных устройствах. Передайте `OpenOnHover = false`, чтобы отключить реакцию
-на наведение. В `Parent` можно указать `PlayerGui` или существующий `ScreenGui`;
-иначе новый `ScreenGui` будет создан в `PlayerGui` локального игрока.
+сенсорных устройствах. Модуль нужно загружать на клиенте.
 
 Реализация капли основана на FOKI-BEST-UI; уведомление об авторских правах и
 текст лицензии MIT сохранены в `HaloUi.lua`.
