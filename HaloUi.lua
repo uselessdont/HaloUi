@@ -6,14 +6,6 @@
 /_/ /_/\__,_/_/\____/\____/_/
 ]]
 
---[[
-    __  __      __      __  ___ 
-   / / / ____ _/ ____  / / / (_)
-  / /_/ / __ `/ / __ \/ / / / / 
- / __  / /_/ / / /_/ / /_/ / /  
-/_/ /_/\__,_/_/\____/\____/_/
-]]
---
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
