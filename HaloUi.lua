@@ -5,6 +5,30 @@
  / __  / /_/ / / /_/ / /_/ / /  
 /_/ /_/\__,_/_/\____/\____/_/
 ]]
+--
+
+--[[
+    Adapted from FOKI-BEST-UI by Foki42.
+    Copyright (c) 2026 Foki42
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+]]
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -12,11 +36,31 @@ local UserInputService = game:GetService("UserInputService")
 
 local HaloUi = {}
 
-local DEFAULT_PILL_IMAGE = "rbxassetid://91331674599520"
-local DEFAULT_OPEN_ICON = "rbxassetid://110288557460934"
+local ASSETS = {
+	wing = "rbxassetid://124007954727471",
+	leaderboard = "rbxassetid://131565822914884",
+	dashboard = "rbxassetid://88657675485987",
+	credits = "rbxassetid://93778134287293",
+	visuals = "rbxassetid://84468681792706",
+	settings = "rbxassetid://123754837094536",
+	misc = "rbxassetid://76147248438597",
+	search = "rbxassetid://88919398735570",
+	close = "rbxassetid://73748957256621",
+	pill = "rbxassetid://91331674599520",
+	open = "rbxassetid://124007954727471",
+}
+
+HaloUi.Assets = ASSETS
+HaloUi.IconSizes = {
+	credits = 30,
+	default = 18,
+}
+
+local DEFAULT_PILL_IMAGE = ASSETS.pill
+local DEFAULT_OPEN_ICON = ASSETS.open
 
 local COLLAPSED_SIZE = UDim2.fromOffset(210, 44)
-local EXPANDED_SIZE = UDim2.fromOffset(300, 44)
+local EXPANDED_SIZE = UDim2.fromOffset(420, 280)
 local ANIMATION = TweenInfo.new(0.5, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
 local ICON_ANIMATION = TweenInfo.new(0.3, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
 
@@ -56,7 +100,7 @@ function HaloUi.new(options)
 		Name = "FloatingPill",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = options.Position or UDim2.new(0.5, 0, 0, 0),
-		Size = UDim2.fromOffset(332, 72),
+		Size = UDim2.fromOffset(452, 320),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		ZIndex = 10,
@@ -85,13 +129,18 @@ function HaloUi.new(options)
 	local content = create("Frame", {
 		Name = "Content",
 		AnchorPoint = Vector2.new(0, 0),
-		Position = UDim2.fromOffset(44, 0),
-		Size = UDim2.new(1, -52, 1, 0),
-		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(16, 52),
+		Size = UDim2.new(1, -32, 0, 212),
+		BackgroundColor3 = Color3.fromRGB(24, 27, 38),
+		BackgroundTransparency = 0.08,
 		ClipsDescendants = true,
 		Visible = false,
 		ZIndex = 11,
 	}, button)
+
+	create("UICorner", {
+		CornerRadius = UDim.new(0, 10),
+	}, content)
 
 	local icon = create("ImageLabel", {
 		Name = "OpenIcon",
@@ -137,6 +186,200 @@ function HaloUi.new(options)
 		Content = content,
 		OpenIcon = icon,
 	}
+
+	function widget:AddLeaderboard(options)
+		options = options or {}
+
+		for _, child in ipairs(content:GetChildren()) do
+			if child:IsA("GuiObject") then
+				child:Destroy()
+			end
+		end
+
+		local title = create("TextLabel", {
+			Name = "Title",
+			Position = UDim2.fromOffset(12, 8),
+			Size = UDim2.new(1, -24, 0, 28),
+			BackgroundTransparency = 1,
+			Text = options.Title or "Leaderboard",
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextSize = 15,
+			Font = Enum.Font.GothamBold,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 12,
+		}, content)
+
+		local titleIcon = create("ImageLabel", {
+			Name = "TitleIcon",
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -12, 0, 8),
+			Size = UDim2.fromOffset(24, 24),
+			BackgroundTransparency = 1,
+			Image = ASSETS.leaderboard,
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 12,
+		}, content)
+
+		local header = create("Frame", {
+			Name = "Header",
+			Position = UDim2.fromOffset(12, 40),
+			Size = UDim2.new(1, -24, 0, 28),
+			BackgroundColor3 = Color3.fromRGB(38, 42, 58),
+			BackgroundTransparency = 0.15,
+			ZIndex = 12,
+		}, content)
+		create("UICorner", {CornerRadius = UDim.new(0, 7)}, header)
+
+		local rankHeader = create("TextLabel", {
+			Name = "Rank",
+			Size = UDim2.fromOffset(46, 28),
+			BackgroundTransparency = 1,
+			Text = "#",
+			TextColor3 = Color3.fromRGB(170, 178, 198),
+			TextSize = 12,
+			Font = Enum.Font.GothamMedium,
+			ZIndex = 13,
+		}, header)
+		rankHeader.TextXAlignment = Enum.TextXAlignment.Center
+
+		local playerHeader = create("TextLabel", {
+			Name = "Player",
+			Position = UDim2.fromOffset(46, 0),
+			Size = UDim2.new(1, -46 - 92, 0, 28),
+			BackgroundTransparency = 1,
+			Text = "Player",
+			TextColor3 = Color3.fromRGB(170, 178, 198),
+			TextSize = 12,
+			Font = Enum.Font.GothamMedium,
+			ZIndex = 13,
+		}, header)
+		playerHeader.TextXAlignment = Enum.TextXAlignment.Left
+
+		local scoreHeader = create("TextLabel", {
+			Name = "Score",
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -8, 0, 0),
+			Size = UDim2.fromOffset(84, 28),
+			BackgroundTransparency = 1,
+			Text = options.ScoreName or "Score",
+			TextColor3 = Color3.fromRGB(170, 178, 198),
+			TextSize = 12,
+			Font = Enum.Font.GothamMedium,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			ZIndex = 13,
+		}, header)
+
+		local scroll = create("ScrollingFrame", {
+			Name = "Rows",
+			Position = UDim2.fromOffset(12, 72),
+			Size = UDim2.new(1, -24, 1, -84),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			ScrollBarThickness = 4,
+			ScrollingDirection = Enum.ScrollingDirection.Y,
+			VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+			ZIndex = 12,
+		}, content)
+
+		create("UIListLayout", {
+			Padding = UDim.new(0, 4),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}, scroll)
+
+		local getScore = options.GetScore
+			or function(plr)
+				local leaderstats = plr:FindFirstChild("leaderstats")
+				if leaderstats then
+					local value = leaderstats:FindFirstChild(options.ScoreName or "Score")
+					if value and (value:IsA("IntValue") or value:IsA("NumberValue") or value:IsA("StringValue")) then
+						return value.Value
+					end
+				end
+				return 0
+			end
+
+		local sortRows = options.Sort or function(a, b)
+			return getScore(a) > getScore(b)
+		end
+
+		local rows = {}
+
+		local function refresh()
+			for _, row in pairs(rows) do
+				row:Destroy()
+			end
+			table.clear(rows)
+
+			local list = Players:GetPlayers()
+			table.sort(list, sortRows)
+
+			for index, plr in ipairs(list) do
+				local row = create("Frame", {
+					Name = "Row_" .. tostring(plr.UserId),
+					Size = UDim2.new(1, 0, 0, 34),
+					LayoutOrder = index,
+					BackgroundColor3 = index % 2 == 0 and Color3.fromRGB(31, 35, 48) or Color3.fromRGB(27, 30, 42),
+					BackgroundTransparency = 0.05,
+					ZIndex = 13,
+				}, scroll)
+				create("UICorner", {CornerRadius = UDim.new(0, 6)}, row)
+				rows[plr] = row
+
+				local rank = create("TextLabel", {
+					Size = UDim2.fromOffset(46, 34),
+					BackgroundTransparency = 1,
+					Text = tostring(index),
+					TextColor3 = plr == player and Color3.fromRGB(255, 220, 140) or Color3.fromRGB(220, 224, 236),
+					TextSize = 12,
+					Font = Enum.Font.GothamMedium,
+					ZIndex = 14,
+				}, row)
+				rank.TextXAlignment = Enum.TextXAlignment.Center
+
+				create("TextLabel", {
+					Position = UDim2.fromOffset(46, 0),
+					Size = UDim2.new(1, -46 - 92, 0, 34),
+					BackgroundTransparency = 1,
+					Text = plr.DisplayName,
+					TextColor3 = plr == player and Color3.fromRGB(255, 220, 140) or Color3.fromRGB(235, 238, 246),
+					TextSize = 12,
+					Font = Enum.Font.GothamMedium,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ZIndex = 14,
+				}, row)
+
+				create("TextLabel", {
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -8, 0, 0),
+					Size = UDim2.fromOffset(84, 34),
+					BackgroundTransparency = 1,
+					Text = tostring(getScore(plr)),
+					TextColor3 = plr == player and Color3.fromRGB(255, 220, 140) or Color3.fromRGB(220, 224, 236),
+					TextSize = 12,
+					Font = Enum.Font.GothamMedium,
+					TextXAlignment = Enum.TextXAlignment.Right,
+					ZIndex = 14,
+				}, row)
+			end
+		end
+
+		connections[#connections + 1] = Players.PlayerAdded:Connect(refresh)
+		connections[#connections + 1] = Players.PlayerRemoving:Connect(refresh)
+
+		if options.RefreshRate and options.RefreshRate > 0 then
+			task.spawn(function()
+				while not destroyed do
+					task.wait(options.RefreshRate)
+					refresh()
+				end
+			end)
+		end
+
+		refresh()
+		return scroll
+	end
 
 	function widget:SetExpanded(value)
 		if destroyed then
